@@ -14,6 +14,7 @@ A real-time project board for teams. Create projects, invite people, and move ta
 - **Projects:** create projects with a short key (like `CLD`), edit them, and delete them (owner only)
 - **Members:** the owner invites people by email, members can leave, and the owner can remove anyone
 - **Kanban board:** To Do, In Progress and Done columns with drag and drop that is saved on the server
+- **Contributions & Ambag Score:** a panel above the board showing who completed what, with `completedAt` and `completedBy` recorded when a task moves to Done - HIGH priority earn 3 pts, MEDIUM 2, LOW 1
 - **Tasks:** keys like `CLD-1`, priority, assignee, due dates with overdue badges, and a details modal to edit or delete
 - **Comments:** threaded under each task, live for everyone who has the task open
 - **Search and filters:** by text, assignee, priority, or overdue only
@@ -140,19 +141,20 @@ The first `npm test` downloads a MongoDB binary, so it needs internet and takes 
 
 All routes except register and login need a `Authorization: Bearer <token>` header.
 
-| Method             | Route                                | Description                          |
-| ------------------ | ------------------------------------ | ------------------------------------ |
-| POST               | `/api/auth/register`                 | Create an account                    |
-| POST               | `/api/auth/login`                    | Log in                               |
-| GET, POST          | `/api/projects`                      | List your projects, create a project |
-| GET, PATCH, DELETE | `/api/projects/:id`                  | Read, edit, delete a project         |
-| POST               | `/api/projects/:id/members`          | Invite a member by email             |
-| DELETE             | `/api/projects/:id/members/:userId`  | Remove a member, or leave            |
-| GET, POST          | `/api/projects/:id/tasks`            | List tasks, create a task            |
-| PATCH, DELETE      | `/api/tasks/:id`                     | Edit or delete a task                |
-| PATCH              | `/api/tasks/:id/move`                | Move a task to a column and position |
-| GET, POST          | `/api/tasks/:id/comments`            | List or add comments                 |
-| DELETE             | `/api/tasks/:id/comments/:commentId` | Delete a comment                     |
+| Method             | Route                                | Description                                    |
+| ------------------ | ------------------------------------ | ---------------------------------------------- |
+| POST               | `/api/auth/register`                 | Create an account                              |
+| POST               | `/api/auth/login`                    | Log in                                         |
+| GET, POST          | `/api/projects`                      | List your projects, create a project           |
+| GET, PATCH, DELETE | `/api/projects/:id`                  | Read, edit, delete a project                   |
+| GET                | `/api/projects/:id/score`            | Ambag Score leaderboard and contributions list |
+| POST               | `/api/projects/:id/members`          | Invite a member by email                       |
+| DELETE             | `/api/projects/:id/members/:userId`  | Remove a member, or leave                      |
+| GET, POST          | `/api/projects/:id/tasks`            | List tasks, create a task                      |
+| PATCH, DELETE      | `/api/tasks/:id`                     | Edit or delete a task                          |
+| PATCH              | `/api/tasks/:id/move`                | Move a task to a column and position           |
+| GET, POST          | `/api/tasks/:id/comments`            | List or add comments                           |
+| DELETE             | `/api/tasks/:id/comments/:commentId` | Delete a comment                               |
 
 **Socket events**
 
@@ -199,7 +201,6 @@ The app is set up for MongoDB Atlas (free cluster), Render (server) and Vercel (
 
 ## Roadmap
 
-- A contributions view showing who completed what, with `completedAt` and `completedBy` recorded when a task moves to Done
 - Comment counts on cards
 - An activity log per task
 - Who is online on a board
