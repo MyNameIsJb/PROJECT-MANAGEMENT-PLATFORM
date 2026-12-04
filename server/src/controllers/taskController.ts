@@ -10,7 +10,8 @@ export const broadcastTasks = async (
 ) => {
   const tasks = await Task.find({ project: projectId })
     .sort({ position: 1 })
-    .populate("assignee", "name email");
+    .populate("assignee", "name email")
+    .populate("completedBy", "name email");
 
   emitToBoard(String(projectId), "tasks_updated", {
     projectId: String(projectId),
@@ -136,7 +137,8 @@ export const getTasks = async (req: Request, res: Response): Promise<any> => {
 
     const tasks = await Task.find({ project: id })
       .sort({ position: 1 })
-      .populate("assignee", "name email");
+      .populate("assignee", "name email")
+      .populate("completedBy", "name email");
 
     return res.json({ success: true, count: tasks.length, tasks });
   } catch (error) {
@@ -227,6 +229,7 @@ export const updateTask = async (req: Request, res: Response): Promise<any> => {
 
     await task.save();
     await task.populate("assignee", "name email");
+    await task.populate("completedBy", "name email");
 
     broadcastTasks(task.project).catch(console.error);
 
@@ -323,7 +326,8 @@ export const moveTask = async (req: Request, res: Response): Promise<any> => {
 
     const tasks = await Task.find({ project: task.project })
       .sort({ position: 1 })
-      .populate("assignee", "name email");
+      .populate("assignee", "name email")
+      .populate("completedBy", "name email");
 
     emitToBoard(String(task.project), "tasks_updated", {
       projectId: String(task.project),
@@ -397,7 +401,8 @@ export const deleteTask = async (req: Request, res: Response): Promise<any> => {
 
     const tasks = await Task.find({ project: task.project })
       .sort({ position: 1 })
-      .populate("assignee", "name email");
+      .populate("assignee", "name email")
+      .populate("completedBy", "name email");
 
     emitToBoard(String(task.project), "task_updated", {
       projectId: String(task.project),
