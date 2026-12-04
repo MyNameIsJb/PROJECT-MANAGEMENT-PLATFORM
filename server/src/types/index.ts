@@ -41,6 +41,8 @@ export interface ITask extends Document {
   reporter: Types.ObjectId;
   position: number;
   dueDate?: Date | null;
+  completedAt?: Date | null;
+  completedBy?: Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
 }

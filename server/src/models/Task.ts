@@ -16,6 +16,8 @@ const taskSchema = new Schema<ITask>(
     assignee: { type: Schema.Types.ObjectId, ref: "User", default: null },
     dueDate: { type: Date, default: null },
     reporter: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    completedAt: { type: Date, default: null },
+    completedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
     position: { type: Number, default: 0 },
   },
   { timestamps: true },
