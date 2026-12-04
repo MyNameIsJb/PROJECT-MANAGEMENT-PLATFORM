@@ -103,6 +103,8 @@ export const createTask = async (req: Request, res: Response): Promise<any> => {
       dueDate: due,
       reporter: req.user!.id,
       position: last ? last.position + 1 : 0,
+      completedAt: column === "done" ? new Date() : null,
+      completedBy: column === "done" ? assignee || req.user!.id : null,
     });
 
     broadcastTasks(project._id).catch(console.error);
@@ -277,12 +279,26 @@ export const moveTask = async (req: Request, res: Response): Promise<any> => {
     const orderedIds = destination.map((t) => t._id);
     orderedIds.splice(Math.min(position, orderedIds.length), 0, task._id);
 
-    const ops: any[] = orderedIds.map((taskId, index) => ({
-      updateOne: {
-        filter: { _id: taskId },
-        update: { $set: { status, position: index } },
-      },
-    }));
+    const ops: any[] = orderedIds.map((taskId, index) => {
+      const set: Record<string, unknown> = { status, position: index };
+
+      if (taskId.equals(task._id)) {
+        if (status === "done" && fromStatus !== "done") {
+          set.completedAt = new Date();
+          set.completedBy = task.assignee ?? req.user!.id;
+        } else if (status !== "done" && fromStatus === "done") {
+          set.completedAt = null;
+          set.completedBy = null;
+        }
+      }
+
+      return {
+        updateOne: {
+          filter: { _id: taskId },
+          update: { $set: set },
+        },
+      };
+    });
 
     if (fromStatus !== status) {
       const source = await Task.find({
