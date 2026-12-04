@@ -105,7 +105,7 @@ export const createTask = async (req: Request, res: Response): Promise<any> => {
       reporter: req.user!.id,
       position: last ? last.position + 1 : 0,
       completedAt: column === "done" ? new Date() : null,
-      completedBy: column === "done" ? assignee || req.user!.id : null,
+      completedBy: column === "done" ? req.user!.id : null,
     });
 
     broadcastTasks(project._id).catch(console.error);
@@ -288,7 +288,7 @@ export const moveTask = async (req: Request, res: Response): Promise<any> => {
       if (taskId.equals(task._id)) {
         if (status === "done" && fromStatus !== "done") {
           set.completedAt = new Date();
-          set.completedBy = task.assignee ?? req.user!.id;
+          set.completedBy = req.user!.id;
         } else if (status !== "done" && fromStatus === "done") {
           set.completedAt = null;
           set.completedBy = null;
