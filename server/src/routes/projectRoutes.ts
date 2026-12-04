@@ -6,6 +6,7 @@ import {
   deleteProject,
   getProjectById,
   getProjects,
+  getProjectScore,
   removeMember,
   updateProject,
 } from "../controllers/projectController";
@@ -22,6 +23,7 @@ router
   .patch(updateProject)
   .delete(deleteProject);
 router.route("/:id/tasks").get(getTasks).post(createTask);
+router.get("/:id/score", getProjectScore);
 
 router.post("/:id/members", addMember);
 router.delete("/:id/members/:userId", removeMember);

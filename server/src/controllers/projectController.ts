@@ -333,3 +333,89 @@ export const removeMember = async (
     return res.status(500).json({ success: false, message: "Server error" });
   }
 };
+
+export const getProjectScore = async (
+  req: Request,
+  res: Response,
+): Promise<any> => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid project id" });
+    }
+
+    const project = await Project.findOne({ _id: id, members: req.user!.id });
+    if (!project) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Project not found" });
+    }
+
+    const POINTS: Record<string, number> = { high: 3, medium: 2, low: 1 };
+
+    const tasks = await Task.find({ project: id, status: "done" })
+      .sort({ completedAt: -1 })
+      .populate("completedBy", "name email");
+
+    const byUser = new Map<
+      string,
+      {
+        userId: string;
+        name: string;
+        email: string;
+        points: number;
+        doneCount: number;
+      }
+    >();
+
+    const doneTasks = tasks.map((task) => {
+      const points = POINTS[task.priority] ?? 0;
+      const completer: any = task.completedBy;
+
+      if (completer?._id) {
+        const userId = String(completer._id);
+        const row = byUser.get(userId) ?? {
+          userId,
+          name: completer.name,
+          email: completer.email,
+          points: 0,
+          doneCount: 0,
+        };
+        row.points += points;
+        row.doneCount += 1;
+        byUser.set(userId, row);
+      }
+
+      return {
+        key: task.key,
+        title: task.title,
+        priority: task.priority,
+        points,
+        completedAt: task.completedAt ?? null,
+        completedBy: completer
+          ? { name: completer.name, email: completer.email }
+          : null,
+      };
+    });
+
+    const leaderboard = [...byUser.values()].sort(
+      (a, b) =>
+        b.points - a.points ||
+        b.doneCount - a.doneCount ||
+        a.name.localeCompare(b.name),
+    );
+
+    return res.json({
+      success: true,
+      leaderboard,
+      doneTasks,
+      doneCount: doneTasks.length,
+    });
+  } catch (error) {
+    console.error("getProjectStore error:", error);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
