@@ -10,6 +10,7 @@ import {
   type ProjectMember,
   type UpdateProjectInput,
   type UpdateTaskInput,
+  type ProjectScore,
 } from "../types";
 import CreateTaskModal from "../components/dashboard/CreateTaskModal";
 import { useAuthStore } from "../store/authStore";
@@ -24,6 +25,8 @@ import {
   type TaskFilters,
 } from "../utils/filterTasks";
 import FilterBar from "../components/dashboard/FilterBar";
+import AmbagScorePanel from "../components/dashboard/AmbagScorePanel";
+import { projectService } from "../services/projectService";
 
 export default function DashboardPage() {
   const {
@@ -64,6 +67,15 @@ export default function DashboardPage() {
     filters: TaskFilters;
   }>({ projectId: null, filters: EMPTY_FILTERS });
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [scoreState, setScoreState] = useState<{
+    projectId: string | null;
+    score: ProjectScore | null;
+  }>({ projectId: null, score: null });
+
+  const score =
+    scoreState.projectId === (activeProjectId ?? null)
+      ? scoreState.score
+      : null;
 
   const filters =
     filterState.projectId === (activeProjectId ?? null)
@@ -87,6 +99,21 @@ export default function DashboardPage() {
   useEffect(() => {
     if (activeProjectId) fetchTasks(activeProjectId);
   }, [activeProjectId, fetchTasks]);
+
+  useEffect(() => {
+    if (!activeProjectId) return;
+    let cancelled = false;
+    projectService
+      .getScore(activeProjectId)
+      .then((data) => {
+        if (!cancelled)
+          setScoreState({ projectId: activeProjectId, score: data });
+      })
+      .catch(() => {
+        if (!cancelled)
+          setScoreState({ projectId: activeProjectId, score: null });
+      });
+  }, [activeProjectId, tasks]);
 
   const openModal = () => setIsModalOpen(true);
 
@@ -236,6 +263,8 @@ export default function DashboardPage() {
                 totalCount={tasks.length}
                 onChange={setFilters}
               />
+
+              <AmbagScorePanel score={score} />
 
               <KanbanBoard
                 tasks={visibleTasks}

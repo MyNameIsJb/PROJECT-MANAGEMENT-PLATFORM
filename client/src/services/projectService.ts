@@ -1,4 +1,9 @@
-import type { CreateProjectInput, Project, UpdateProjectInput } from "../types";
+import type {
+  CreateProjectInput,
+  Project,
+  ProjectScore,
+  UpdateProjectInput,
+} from "../types";
 import { api } from "./api";
 
 export const projectService = {
@@ -32,5 +37,10 @@ export const projectService = {
   removeMember: async (projectId: string, userId: string): Promise<Project> => {
     const res = await api.delete(`/projects/${projectId}/members/${userId}`);
     return res.data.project;
+  },
+
+  getScore: async (projectId: string): Promise<ProjectScore> => {
+    const res = await api.get(`/projects/${projectId}/score`);
+    return res.data;
   },
 };

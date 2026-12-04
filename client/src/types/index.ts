@@ -40,6 +40,8 @@ export interface Task {
   dueDate?: string | null;
   position: number;
   createdAt: string;
+  completedAt?: string | null;
+  completedBy?: ProjectMember | null;
 }
 
 export interface Project {
@@ -93,4 +95,27 @@ export interface TaskComment {
   author: ProjectMember;
   text: string;
   createdAt: string;
+}
+
+export interface ScoreRow {
+  userId: string;
+  name: string;
+  email: string;
+  points: number;
+  doneCount: number;
+}
+
+export interface ScoreTask {
+  key: string;
+  title: string;
+  priority: TaskPriority;
+  points: number;
+  completedAt: string | null;
+  completedBy: { name: string; email: string } | null;
+}
+
+export interface ProjectScore {
+  leaderboard: ScoreRow[];
+  doneTasks: ScoreTask[];
+  doneCount: number;
 }
