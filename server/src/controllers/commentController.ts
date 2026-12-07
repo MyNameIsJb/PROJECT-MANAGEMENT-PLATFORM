@@ -4,6 +4,7 @@ import { Project } from "../models/Project";
 import { Comment } from "../models/Comment";
 import { Request, Response } from "express";
 import { emitToBoard } from "../socket";
+import { broadcastTasks } from "./taskController";
 
 const findTaskForMember = async (taskId: string, userId: string) => {
   if (!mongoose.isValidObjectId(taskId)) return null;
@@ -86,6 +87,8 @@ export const createComment = async (
       comments,
     });
 
+    broadcastTasks(found.project._id).catch(console.error);
+
     return res.status(201).json({ success: true, comments });
   } catch (error) {
     console.error("createComment error:", error);
@@ -138,6 +141,8 @@ export const deleteComment = async (
       taskId: id,
       comments,
     });
+
+    broadcastTasks(found.project._id).catch(console.error);
 
     return res.json({ success: true, comments });
   } catch (error) {
