@@ -16,7 +16,7 @@ A real-time project board for teams. Create projects, invite people, and move ta
 - **Kanban board:** To Do, In Progress and Done columns with drag and drop that is saved on the server
 - **Contributions & Ambag Score:** a panel above the board showing who completed what, with `completedAt` and `completedBy` recorded when a task moves to Done - HIGH priority earn 3 pts, MEDIUM 2, LOW 1
 - **Tasks:** keys like `CLD-1`, priority, assignee, due dates with overdue badges, and a details modal to edit or delete
-- **Comments:** threaded under each task, live for everyone who has the task open
+- **Comments:** threaded under each task, live for everyone who has the task open, with comment counts shown on cards and updated in real time
 - **Search and filters:** by text, assignee, priority, or overdue only
 - **Real time:** moves, new tasks, assignments, comments, invites and removals show up without refreshing
 - **Security:** hashed passwords, input validation, rate-limited login, security headers, and a server that refuses to start without a JWT secret
@@ -201,7 +201,6 @@ The app is set up for MongoDB Atlas (free cluster), Render (server) and Vercel (
 
 ## Roadmap
 
-- Comment counts on cards
 - An activity log per task
 - Who is online on a board
 - More tests for the socket layer and the client
