@@ -4,6 +4,8 @@ import { Task, TASK_PRIORITIES, TASK_STATUSES } from "../models/Task";
 import { Project } from "../models/Project";
 import { emitToBoard } from "../socket";
 import { Comment } from "../models/Comment";
+import { Activity } from "../models/Activity";
+import type { ActivityType } from "../types";
 
 export const withCommentCounts = async (tasks: any[]): Promise<any[]> => {
   if (tasks.length === 0) return tasks;
@@ -23,6 +25,21 @@ export const withCommentCounts = async (tasks: any[]): Promise<any[]> => {
     const plain = typeof task.toObject === "function" ? task.toObject() : task;
     return { ...plain, commentCount: byTask.get(String(task._id)) ?? 0 };
   });
+};
+
+export const logActivity = async (entry: {
+  task: mongoose.Types.ObjectId | string;
+  project: mongoose.Types.ObjectId | string;
+  actor: string;
+  type: ActivityType;
+  from?: string | null;
+  to?: string | null;
+}): Promise<void> => {
+  try {
+    await Activity.create(entry);
+  } catch (error) {
+    console.error("logActivity error:", error);
+  }
 };
 
 export const broadcastTasks = async (
@@ -128,6 +145,13 @@ export const createTask = async (req: Request, res: Response): Promise<any> => {
       position: last ? last.position + 1 : 0,
       completedAt: column === "done" ? new Date() : null,
       completedBy: column === "done" ? req.user!.id : null,
+    });
+
+    await logActivity({
+      task: task._id,
+      project: project._id,
+      actor: req.user!.id,
+      type: "created",
     });
 
     broadcastTasks(project._id).catch(console.error);
@@ -350,6 +374,17 @@ export const moveTask = async (req: Request, res: Response): Promise<any> => {
     }
 
     await Task.bulkWrite(ops);
+
+    if (fromStatus !== status) {
+      await logActivity({
+        task: task._id,
+        project: task.project,
+        actor: req.user!.id,
+        type: "moved",
+        from: fromStatus,
+        to: status,
+      });
+    }
 
     const tasks = await Task.find({ project: task.project })
       .sort({ position: 1 })
