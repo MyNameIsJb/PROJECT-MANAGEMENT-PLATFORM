@@ -42,6 +42,7 @@ export interface Task {
   createdAt: string;
   completedAt?: string | null;
   completedBy?: ProjectMember | null;
+  commentCount?: number;
 }
 
 export interface Project {

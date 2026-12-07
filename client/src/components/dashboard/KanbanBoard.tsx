@@ -211,8 +211,32 @@ export default function KanbanBoard({
                                     </option>
                                   ))}
                                 </select>
-                                <span className="font-mono text-gray-500">
-                                  {task.key}
+                                <span className="flex items-center gap-2">
+                                  {(task.commentCount ?? 0) > 0 && (
+                                    <span
+                                      className="flex items-center gap-1 text-gray-400"
+                                      title={`${task.commentCount} comment${task.commentCount === 1} ? "" : "s"`}
+                                    >
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="12"
+                                        height="12"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                      >
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                      </svg>
+                                      {task.commentCount}
+                                    </span>
+                                  )}
+                                  <span className="font-mon text-gray-500">
+                                    {task.key}
+                                  </span>
                                 </span>
                               </div>
                             </div>
