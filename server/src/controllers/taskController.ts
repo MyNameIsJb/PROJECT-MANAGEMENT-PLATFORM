@@ -259,7 +259,8 @@ export const updateTask = async (req: Request, res: Response): Promise<any> => {
 
     broadcastTasks(task.project).catch(console.error);
 
-    return res.json({ success: true, task });
+    const [taskWithCount] = await withCommentCounts([task]);
+    return res.json({ success: true, task: taskWithCount });
   } catch (error) {
     console.error("updateTask error:", error);
     return res.status(500).json({ success: false, message: "Server error" });
@@ -355,12 +356,14 @@ export const moveTask = async (req: Request, res: Response): Promise<any> => {
       .populate("assignee", "name email")
       .populate("completedBy", "name email");
 
+    const withCounts = await withCommentCounts(tasks);
+
     emitToBoard(String(task.project), "tasks_updated", {
       projectId: String(task.project),
-      tasks,
+      tasks: withCounts,
     });
 
-    return res.json({ success: true, tasks });
+    return res.json({ success: true, tasks: withCounts });
   } catch (error) {
     console.error("moveTask error:", error);
     return res.status(500).json({ success: false, message: "Server error" });
@@ -430,12 +433,14 @@ export const deleteTask = async (req: Request, res: Response): Promise<any> => {
       .populate("assignee", "name email")
       .populate("completedBy", "name email");
 
+    const withCounts = await withCommentCounts(tasks);
+
     emitToBoard(String(task.project), "task_updated", {
       projectId: String(task.project),
-      tasks,
+      tasks: withCounts,
     });
 
-    return res.json({ success: true, tasks });
+    return res.json({ success: true, tasks: withCounts });
   } catch (error) {
     console.error("deleteTask error:", error);
     return res.status(500).json({ success: false, message: "Server error" });
