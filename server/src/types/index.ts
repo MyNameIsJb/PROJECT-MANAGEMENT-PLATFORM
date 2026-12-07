@@ -55,3 +55,21 @@ export interface IComment extends Document {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export type ActivityType =
+  | "created"
+  | "moved"
+  | "assigned"
+  | "unassigned"
+  | "priority";
+
+export interface IActivity extends Document {
+  task: Types.ObjectId;
+  project: Types.ObjectId;
+  actor: Types.ObjectId;
+  type: ActivityType;
+  from?: string | null;
+  to?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
