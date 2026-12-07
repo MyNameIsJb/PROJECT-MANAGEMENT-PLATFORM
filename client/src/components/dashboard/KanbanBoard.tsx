@@ -215,7 +215,7 @@ export default function KanbanBoard({
                                   {(task.commentCount ?? 0) > 0 && (
                                     <span
                                       className="flex items-center gap-1 text-gray-400"
-                                      title={`${task.commentCount} comment${task.commentCount === 1} ? "" : "s"`}
+                                      title={`${task.commentCount} comment${task.commentCount === 1 ? "" : "s"}`}
                                     >
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -234,7 +234,7 @@ export default function KanbanBoard({
                                       {task.commentCount}
                                     </span>
                                   )}
-                                  <span className="font-mon text-gray-500">
+                                  <span className="font-mono text-gray-500">
                                     {task.key}
                                   </span>
                                 </span>
