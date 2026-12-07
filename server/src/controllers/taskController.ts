@@ -224,6 +224,9 @@ export const updateTask = async (req: Request, res: Response): Promise<any> => {
         .json({ success: false, message: "Task not found" });
     }
 
+    const oldPriority = task.priority;
+    const oldAssignee = task.assignee ? String(task.assignee) : null;
+
     const { title, description, priority, assignee } = req.body;
 
     if (title !== undefined) {
@@ -278,6 +281,30 @@ export const updateTask = async (req: Request, res: Response): Promise<any> => {
     }
 
     await task.save();
+    if (priority !== undefined && task.priority !== oldPriority) {
+      await logActivity({
+        task: task._id,
+        project: task.project,
+        actor: req.user!.id,
+        type: "priority",
+        from: oldPriority,
+        to: task.priority,
+      });
+    }
+
+    if ("assignee" in req.body) {
+      const newAssignee = task.assignee ? String(task.assignee) : null;
+      if (newAssignee !== oldAssignee) {
+        await logActivity({
+          task: task._id,
+          project: task.project,
+          actor: req.user!.id,
+          type: newAssignee ? "assigned" : "unassigned",
+          from: oldAssignee,
+          to: newAssignee,
+        });
+      }
+    }
     await task.populate("assignee", "name email");
     await task.populate("completedBy", "name email");
 
