@@ -5,6 +5,26 @@ import { Project } from "../models/Project";
 import { emitToBoard } from "../socket";
 import { Comment } from "../models/Comment";
 
+export const withCommentCounts = async (tasks: any[]): Promise<any[]> => {
+  if (tasks.length === 0) return tasks;
+
+  const counts = await Comment.aggregate([
+    {
+      $match: {
+        project: new mongoose.Types.ObjectId(String(tasks[0].project)),
+      },
+    },
+    { $group: { _id: "$task", count: { $sum: 1 } } },
+  ]);
+
+  const byTask = new Map(counts.map((c: any) => [String(c._id), c.count]));
+
+  return tasks.map((task) => {
+    const plain = typeof task.toObject === "function" ? task.toObject() : task;
+    return { ...plain, commentCount: byTask.get(String(task._id)) ?? 0 };
+  });
+};
+
 export const broadcastTasks = async (
   projectId: mongoose.Types.ObjectId | string,
 ) => {
@@ -13,9 +33,11 @@ export const broadcastTasks = async (
     .populate("assignee", "name email")
     .populate("completedBy", "name email");
 
+  const withCounts = await withCommentCounts(tasks);
+
   emitToBoard(String(projectId), "tasks_updated", {
     projectId: String(projectId),
-    tasks,
+    tasks: withCounts,
   });
 };
 
@@ -140,7 +162,11 @@ export const getTasks = async (req: Request, res: Response): Promise<any> => {
       .populate("assignee", "name email")
       .populate("completedBy", "name email");
 
-    return res.json({ success: true, count: tasks.length, tasks });
+    return res.json({
+      success: true,
+      count: tasks.length,
+      tasks: await withCommentCounts(tasks),
+    });
   } catch (error) {
     console.error("getTasks error:", error);
     return res.status(500).json({ success: false, message: "Server error" });
