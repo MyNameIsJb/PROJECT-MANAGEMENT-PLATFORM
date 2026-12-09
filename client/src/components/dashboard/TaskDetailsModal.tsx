@@ -8,6 +8,7 @@ import type {
 } from "../../types";
 import { toDateInput } from "../../utils/dates";
 import TaskComments from "./TaskComments";
+import TaskActivityLog from "./TaskActivityLog";
 
 interface TaskDetailsModalProps {
   task: Task | null;
@@ -302,6 +303,8 @@ function TaskDetailsForm({
           currentUserEmail={currentUserEmail}
           isOwner={isOwner}
         />
+
+        <TaskActivityLog taskId={task._id} members={members} />
       </div>
     </div>
   );
