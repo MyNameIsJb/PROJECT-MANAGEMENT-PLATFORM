@@ -197,6 +197,42 @@ export const getTasks = async (req: Request, res: Response): Promise<any> => {
   }
 };
 
+export const getTaskActivity = async (
+  req: Request,
+  res: Response,
+): Promise<any> => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid task id" });
+    }
+    const task = await Task.findById(id);
+    if (!task) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Task not found" });
+    }
+    const project = await Project.findOne({
+      _id: task.project,
+      members: req.user!.id,
+    });
+    if (!project) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Task not found" });
+    }
+    const activity = await Activity.find({ task: id })
+      .sort({ createdAt: -1 })
+      .populate("actor", "name email");
+    return res.json({ success: true, activity });
+  } catch (error) {
+    console.error("getTaskActivity error:", error);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
 export const updateTask = async (req: Request, res: Response): Promise<any> => {
   try {
     const { id } = req.params;
