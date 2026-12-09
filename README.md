@@ -155,7 +155,7 @@ All routes except register and login need a `Authorization: Bearer <token>` head
 | PATCH, DELETE      | `/api/tasks/:id`                     | Edit or delete a task                          |
 | PATCH              | `/api/tasks/:id/move`                | Move a task to a column and position           |
 | GET, POST          | `/api/tasks/:id/comments`            | List or add comments                           |
-| GET                | `/api/tasks/:id/activity`            | A tasks's activity log, newest first           |
+| GET                | `/api/tasks/:id/activity`            | A task's activity log, newest first            |
 | DELETE             | `/api/tasks/:id/comments/:commentId` | Delete a comment                               |
 
 **Socket events**
