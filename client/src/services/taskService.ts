@@ -4,6 +4,7 @@ import type {
   TaskComment,
   TaskStatus,
   UpdateTaskInput,
+  TaskActivity,
 } from "../types";
 import api from "./api";
 
@@ -58,5 +59,10 @@ export const taskService = {
   ): Promise<TaskComment[]> => {
     const res = await api.delete(`/tasks/${taskId}/comments/${commentId}`);
     return res.data.comments;
+  },
+
+  getActivity: async (taskId: string): Promise<TaskActivity[]> => {
+    const res = await api.get(`/tasks/${taskId}/activity`);
+    return res.data.activity;
   },
 };

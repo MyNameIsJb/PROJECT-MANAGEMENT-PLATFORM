@@ -98,6 +98,19 @@ export interface TaskComment {
   createdAt: string;
 }
 
+export type ActivityType =
+  "created" | "moved" | "assigned" | "unassigned" | "priority";
+
+export interface TaskActivity {
+  _id: string;
+  task: string;
+  actor: ProjectMember;
+  type: ActivityType;
+  from?: string | null;
+  to?: string | null;
+  createdAt: string;
+}
+
 export interface ScoreRow {
   userId: string;
   name: string;
