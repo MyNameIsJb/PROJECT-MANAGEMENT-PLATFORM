@@ -5,8 +5,49 @@ import mongoose from "mongoose";
 import { Project } from "../models/Project";
 import { getJwtSecret } from "../config/jwt";
 import { parseOrigins } from "../config/origins";
+import { User } from "../models/User";
 
 let io: Server | null = null;
+
+const boardPresence = new Map<string, Map<string, Set<string>>>();
+
+const addPresence = (projectId: string, userId: string, socketId: string) => {
+  let board = boardPresence.get(projectId);
+  if (!board) {
+    board = new Map();
+    boardPresence.set(projectId, board);
+  }
+  let sockets = board.get(userId);
+  if (!sockets) {
+    sockets = new Set();
+    board.set(userId, sockets);
+  }
+  sockets.add(socketId);
+};
+
+const removePresence = (
+  projectId: string,
+  userId: string,
+  socketId: string,
+) => {
+  const board = boardPresence.get(projectId);
+  if (!board) return;
+  const sockets = board.get(userId);
+  if (!sockets) return;
+  sockets.delete(socketId);
+  if (sockets.size === 0) board.delete(userId);
+  if (board.size === 0) boardPresence.delete(projectId);
+};
+
+export const broadcastPresence = async (projectId: string) => {
+  if (!io) return;
+  const board = boardPresence.get(projectId);
+  const userIds = board ? [...board.keys()] : [];
+  const users = userIds.length
+    ? await User.find({ _id: { $in: userIds } }).select("name email")
+    : [];
+  io.to(`board:${projectId}`).emit("presence_updated", { projectId, users });
+};
 
 export const initSocket = (httpServer: HttpServer, clientUrl: string) => {
   io = new Server(httpServer, {
@@ -49,12 +90,16 @@ export const initSocket = (httpServer: HttpServer, clientUrl: string) => {
         if (!isMember) return ack?.({ ok: false });
 
         socket.join(`board:${projectId}`);
+        addPresence(projectId, socket.data.userId, socket.id);
+        broadcastPresence(projectId).catch(console.error);
         ack?.({ ok: true });
       },
     );
 
     socket.on("leave_board", (projectId: string) => {
       socket.leave(`board:${projectId}`);
+      removePresence(projectId, socket.data.userId, socket.id);
+      broadcastPresence(projectId).catch(console.error);
     });
 
     socket.on("disconnect", () => {
