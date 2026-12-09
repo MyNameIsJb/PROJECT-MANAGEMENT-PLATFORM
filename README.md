@@ -17,6 +17,7 @@ A real-time project board for teams. Create projects, invite people, and move ta
 - **Contributions & Ambag Score:** a panel above the board showing who completed what, with `completedAt` and `completedBy` recorded when a task moves to Done - HIGH priority earn 3 pts, MEDIUM 2, LOW 1
 - **Tasks:** keys like `CLD-1`, priority, assignee, due dates with overdue badges, and a details modal to edit or delete
 - **Comments:** threaded under each task, live for everyone who has the task open, with comment counts shown on cards and updated in real time
+- **Activity log:** every task keeps a history of who created it, moved it, assigned it, and changed its priority, shown in the task details
 - **Search and filters:** by text, assignee, priority, or overdue only
 - **Real time:** moves, new tasks, assignments, comments, invites and removals show up without refreshing
 - **Security:** hashed passwords, input validation, rate-limited login, security headers, and a server that refuses to start without a JWT secret
@@ -154,6 +155,7 @@ All routes except register and login need a `Authorization: Bearer <token>` head
 | PATCH, DELETE      | `/api/tasks/:id`                     | Edit or delete a task                          |
 | PATCH              | `/api/tasks/:id/move`                | Move a task to a column and position           |
 | GET, POST          | `/api/tasks/:id/comments`            | List or add comments                           |
+| GET                | `/api/tasks/:id/activity`            | A tasks's activity log, newest first           |
 | DELETE             | `/api/tasks/:id/comments/:commentId` | Delete a comment                               |
 
 **Socket events**
@@ -201,7 +203,6 @@ The app is set up for MongoDB Atlas (free cluster), Render (server) and Vercel (
 
 ## Roadmap
 
-- An activity log per task
 - Who is online on a board
 - More tests for the socket layer and the client
 
