@@ -103,7 +103,14 @@ export const initSocket = (httpServer: HttpServer, clientUrl: string) => {
     });
 
     socket.on("disconnect", () => {
-      console.log(`User disconnected: ${socket.data.userId}`);
+      const userId = socket.data.userId;
+      if (!userId) return;
+      for (const [projectId, board] of boardPresence) {
+        if (board.get(userId)?.has(socket.id)) {
+          removePresence(projectId, userId, socket.id);
+          broadcastPresence(projectId).catch(console.error);
+        }
+      }
     });
 
     return io;
