@@ -208,7 +208,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2 md:gap-3">
             {activeProject && (
               <>
-                {onlineUsers.length && (
+                {onlineUsers.length > 0 && (
                   <div
                     className="flex items-center gap-2"
                     title={`Online now: ${onlineUsers.map((u) => u.name).join(", ")}`}
