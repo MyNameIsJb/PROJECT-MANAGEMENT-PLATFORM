@@ -1,14 +1,16 @@
 import { useEffect } from "react";
 import { useTaskStore } from "../store/taskStore";
 import { socket } from "../services/socket";
-import type { Task, TaskComment } from "../types";
+import type { Task, TaskComment, ProjectMember } from "../types";
 import { useProjectStore } from "../store/projectStore";
 import { useCommentStore } from "../store/commentStore";
+import { usePresenceStore } from "../store/presenceStore";
 
 export function useBoardSocket(projectId: string | undefined) {
   const applyRemoteTasks = useTaskStore((s) => s.applyRemoteTasks);
   const fetchProjects = useProjectStore((s) => s.fetchProjects);
   const applyRemoteComments = useCommentStore((s) => s.applyRemoteComments);
+  const applyRemotePresence = usePresenceStore((s) => s.applyRemotePresence);
 
   useEffect(() => {
     const onError = (err: Error) => console.error("socket error:", err.message);
@@ -44,6 +46,20 @@ export function useBoardSocket(projectId: string | undefined) {
       socket.off("task_updated", onUpdated);
     };
   }, [applyRemoteTasks]);
+
+  useEffect(() => {
+    const onPresence = (payload: {
+      projectId: string;
+      users: ProjectMember[];
+    }) => {
+      applyRemotePresence(payload.projectId, payload.users);
+    };
+    socket.on("presence_updated", onPresence);
+
+    return () => {
+      socket.off("presence_updated", onPresence);
+    };
+  }, [applyRemotePresence]);
 
   useEffect(() => {
     const refresh = () => {
