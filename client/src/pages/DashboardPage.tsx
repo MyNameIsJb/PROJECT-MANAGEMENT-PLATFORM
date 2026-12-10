@@ -27,6 +27,7 @@ import {
 import FilterBar from "../components/dashboard/FilterBar";
 import AmbagScorePanel from "../components/dashboard/AmbagScorePanel";
 import { projectService } from "../services/projectService";
+import { usePresenceStore } from "../store/presenceStore";
 
 export default function DashboardPage() {
   const {
@@ -52,9 +53,13 @@ export default function DashboardPage() {
     updateTask,
     deleteTask,
   } = useTaskStore();
+  const presenceUsers = usePresenceStore((s) => s.users);
+  const presenceProjectId = usePresenceStore((s) => s.projectId);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const selectedTask = tasks.find((t) => t._id === selectedTaskId) ?? null;
   const activeProjectId = activeProject?._id;
+  const onlineUsers =
+    presenceProjectId === (activeProjectId ?? null) ? presenceUsers : [];
   useBoardSocket(activeProjectId);
   const [addTaskStatus, setAddTaskStatus] = useState<TaskStatus | null>(null);
   const { user } = useAuthStore();
@@ -203,6 +208,28 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2 md:gap-3">
             {activeProject && (
               <>
+                {onlineUsers.length && (
+                  <div
+                    className="flex items-center gap-2"
+                    title={`Online now: ${onlineUsers.map((u) => u.name).join(", ")}`}
+                  >
+                    <div className="hidden -space-x-2 sm:flex">
+                      {onlineUsers.slice(0, 3).map((u) => (
+                        <span
+                          key={u._id}
+                          className="relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-gray-900 bg-emerald-600/30 text-[10px] font-semibold uppercase text-emerald-300"
+                        >
+                          {u.name.charAt(0)}
+                          <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-gray-900 bg-emerald-400" />
+                        </span>
+                      ))}
+                    </div>
+                    <span className="hidden text-xs text-gray-400 md:inline">
+                      {onlineUsers.length} online
+                    </span>
+                  </div>
+                )}
+
                 <button
                   onClick={() => setMembersProjectId(activeProject._id)}
                   className="flex items-center gap-2 rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-300 transition-colors hover:bg-gray-800 cursor-pointer"
