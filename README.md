@@ -20,6 +20,7 @@ A real-time project board for teams. Create projects, invite people, and move ta
 - **Activity log:** every task keeps a history of who created it, moved it, assigned it, and changed its priority, shown in the task details
 - **Search and filters:** by text, assignee, priority, or overdue only
 - **Real time:** moves, new tasks, assignments, comments, invites and removals show up without refreshing
+- **Presence:** the header shows which members are viewing the board right now, with live online indicators
 - **Security:** hashed passwords, input validation, rate-limited login, security headers, and a server that refuses to start without a JWT secret
 - **Tests:** 17 API integration tests against an in-memory MongoDB
 
@@ -165,6 +166,7 @@ All routes except register and login need a `Authorization: Bearer <token>` head
 | client to server | `join_board`, `leave_board`                            | Start or stop listening to a project's board        |
 | server to client | `tasks_updated`                                        | The full task list for a project changed            |
 | server to client | `comments_updated`                                     | The comments on a task changed                      |
+| server to client | `presence_updated`                                     | Who is currently viewing a project's board          |
 | server to client | `project_updated`, `project_removed`, `member_removed` | Project-level changes that affect your project list |
 
 ## Project structure
@@ -203,7 +205,6 @@ The app is set up for MongoDB Atlas (free cluster), Render (server) and Vercel (
 
 ## Roadmap
 
-- Who is online on a board
 - More tests for the socket layer and the client
 
 ## Author
