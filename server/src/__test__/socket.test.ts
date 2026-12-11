@@ -133,7 +133,7 @@ describe("join_board", () => {
 });
 
 describe("board broadcasts", () => {
-  it("sends task_updated to other members when a task is created", async () => {
+  it("sends tasks_updated to other members when a task is created", async () => {
     const alice = await register("Alice");
     const bob = await register("Bob");
     const projectId = await createProject(alice.token);
@@ -152,5 +152,53 @@ describe("board broadcasts", () => {
     const payload = await received;
     expect(payload.projectId).toBe(projectId);
     expect(payload.tasks.map((t) => t.title)).toContain("Write socket tests");
+  });
+});
+
+describe("presence", () => {
+  it("lists the members viewing a board", async () => {
+    const alice = await register("Alice");
+    const bob = await register("Bob");
+    const projectId = await createProject(alice.token);
+    await invite(alice.token, projectId, bob.email);
+
+    const aliceSocket = await connect(alice.token);
+    await joinBoard(aliceSocket, projectId);
+
+    const bobSocket = await connect(bob.token);
+    const received = waitForEvent<{
+      projectId: string;
+      users: Array<{ name: string; email: string }>;
+    }>(bobSocket, "presence_updated");
+    await joinBoard(bobSocket, projectId);
+
+    const payload = await received;
+    expect(payload.projectId).toBe(projectId);
+    expect(payload.users.map((u) => u.name).sort()).toEqual(["Alice", "Bob"]);
+  });
+
+  it("removes a member from presence when they disconnect", async () => {
+    const alice = await register("Alice");
+    const bob = await register("Bob");
+    const projectId = await createProject(alice.token);
+    await invite(alice.token, projectId, bob.email);
+
+    const aliceSocket = await connect(alice.token);
+    await joinBoard(aliceSocket, projectId);
+
+    const bobSocket = await connect(bob.token);
+    const bothOnline = waitForEvent<{
+      users: Array<{ name: string }>;
+    }>(aliceSocket, "presence_updated");
+    await joinBoard(bobSocket, projectId);
+    expect((await bothOnline).users).toHaveLength(2);
+
+    const afterLeave = waitForEvent<{
+      users: Array<{ name: string }>;
+    }>(aliceSocket, "presence_updated");
+    bobSocket.disconnect();
+
+    const payload = await afterLeave;
+    expect(payload.users.map((u) => u.name)).toEqual(["Alice"]);
   });
 });
