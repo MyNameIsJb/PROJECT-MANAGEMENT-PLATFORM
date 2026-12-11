@@ -36,6 +36,26 @@ const joinBoard = (socket: Socket, projectId: string) =>
     socket.emit("join_board", projectId, resolve);
   });
 
+const invite = (token: string, projectId: string, email: string) =>
+  request(app)
+    .post(`/api/projects/${projectId}/members`)
+    .set(auth(token))
+    .send({ email });
+
+const createTask = async (token: string, projectId: string, title: string) => {
+  const res = await request(app)
+    .post(`/api/projects/${projectId}/tasks`)
+    .set(auth(token))
+    .send({ title });
+  expect(res.status).toBe(201);
+  return res.body.task as { _id: string; key: string };
+};
+
+const waitForEvent = <T>(socket: Socket, event: string) =>
+  new Promise<T>((resolve) => {
+    socket.once(event, (payload: T) => resolve(payload));
+  });
+
 const connect = (token?: string): Promise<Socket> =>
   new Promise((resolve, reject) => {
     const socket = ioClient(baseUrl, {
@@ -109,5 +129,28 @@ describe("join_board", () => {
     await expect(joinBoard(socket, "not-a-real-id")).resolves.toEqual({
       ok: false,
     });
+  });
+});
+
+describe("board broadcasts", () => {
+  it("sends task_updated to other members when a task is created", async () => {
+    const alice = await register("Alice");
+    const bob = await register("Bob");
+    const projectId = await createProject(alice.token);
+    await invite(alice.token, projectId, bob.email);
+
+    const bobSocket = await connect(bob.token);
+    await joinBoard(bobSocket, projectId);
+
+    const received = waitForEvent<{
+      projectId: string;
+      tasks: Array<{ title: string }>;
+    }>(bobSocket, "tasks_updated");
+
+    await createTask(alice.token, projectId, "Write socket tests");
+
+    const payload = await received;
+    expect(payload.projectId).toBe(projectId);
+    expect(payload.tasks.map((t) => t.title)).toContain("Write socket tests");
   });
 });
