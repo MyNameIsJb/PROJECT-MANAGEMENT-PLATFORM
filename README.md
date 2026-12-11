@@ -22,7 +22,7 @@ A real-time project board for teams. Create projects, invite people, and move ta
 - **Real time:** moves, new tasks, assignments, comments, invites and removals show up without refreshing
 - **Presence:** the header shows which members are viewing the board right now, with live online indicators
 - **Security:** hashed passwords, input validation, rate-limited login, security headers, and a server that refuses to start without a JWT secret
-- **Tests:** 17 API integration tests against an in-memory MongoDB
+- **Tests:** 53 automated tests — 26 on the server (API integration plus real socket clients covering auth, board joins, broadcasts, and presence, against an in-memory MongoDB) and 27 client unit tests
 
 ## Tech stack
 
@@ -110,7 +110,8 @@ Restart the client dev server after changing its `.env`, because Vite only reads
 | `server` | `npm run dev`        | Start the API with auto-reload  |
 | `server` | `npm run build`      | Compile TypeScript to `dist`    |
 | `server` | `npm start`          | Run the compiled server         |
-| `server` | `npm test`           | Run the API tests once          |
+| `server` | `npm test`           | Run the server tests once       |
+| `client` | `npm test`           | Run the client unit tests once  |
 | `server` | `npm run test:watch` | Re-run tests when files change  |
 | `client` | `npm run dev`        | Start the Vite dev server       |
 | `client` | `npm run build`      | Build the client for production |
@@ -191,7 +192,7 @@ All routes except register and login need a `Authorization: Bearer <token>` head
         ├── routes
         ├── socket        # authenticated Socket.IO and room helpers
         ├── validators    # zod schemas
-        └── __test__      # API integration tests
+        └── __test__      # API and socket integration tests
 ```
 
 ## Deployment
@@ -202,10 +203,6 @@ The app is set up for MongoDB Atlas (free cluster), Render (server) and Vercel (
 2. Create a Render web service from the `server` folder with the build command `npm install --include=dev && npm run build` and the start command `npm start`. Set `NODE_ENV`, `MONGODB_URI`, `JWT_SECRET` and `CLIENT_URL`.
 3. Deploy the `client` folder on Vercel with `VITE_API_URL` and `VITE_SOCKET_URL` pointing at the Render URL, and a rewrite to `index.html` so routes like `/dashboard` survive a refresh.
 4. Set `CLIENT_URL` on Render to the Vercel URL, with no trailing slash.
-
-## Roadmap
-
-- More tests for the socket layer and the client
 
 ## Author
 
