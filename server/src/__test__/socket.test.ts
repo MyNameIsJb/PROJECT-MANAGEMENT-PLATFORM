@@ -20,6 +20,22 @@ const register = async (name: string) => {
   return { email, token: res.body.token as string };
 };
 
+const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+const createProject = async (token: string, key = "ALP") => {
+  const res = await request(app)
+    .post("/api/projects")
+    .set(auth(token))
+    .send({ name: "Alpha", key });
+  expect(res.status).toBe(201);
+  return res.body.project._id as string;
+};
+
+const joinBoard = (socket: Socket, projectId: string) =>
+  new Promise<{ ok: boolean }>((resolve) => {
+    socket.emit("join_board", projectId, resolve);
+  });
+
 const connect = (token?: string): Promise<Socket> =>
   new Promise((resolve, reject) => {
     const socket = ioClient(baseUrl, {
@@ -65,5 +81,33 @@ describe("socket auth", () => {
     const alice = await register("Alice");
     const socket = await connect(alice.token);
     expect(socket.connected).toBe(true);
+  });
+});
+
+describe("join_board", () => {
+  it("lets a member join their board", async () => {
+    const alice = await register("Alice");
+    const projectId = await createProject(alice.token);
+    const socket = await connect(alice.token);
+
+    await expect(joinBoard(socket, projectId)).resolves.toEqual({ ok: true });
+  });
+
+  it("refuses a non-member", async () => {
+    const alice = await register("Alice");
+    const bob = await register("Bob");
+    const projectId = await createProject(alice.token);
+    const socket = await connect(bob.token);
+
+    await expect(joinBoard(socket, projectId)).resolves.toEqual({ ok: false });
+  });
+
+  it("refuses an invalid project id", async () => {
+    const alice = await register("Alice");
+    const socket = await connect(alice.token);
+
+    await expect(joinBoard(socket, "not-a-real-id")).resolves.toEqual({
+      ok: false,
+    });
   });
 });
