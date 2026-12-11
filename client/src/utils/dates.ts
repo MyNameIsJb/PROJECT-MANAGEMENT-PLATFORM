@@ -31,7 +31,7 @@ export const getDueState = (
 };
 
 export const timeAgo = (iso: string) => {
-  const seconds = Math.floor(Date.now() - new Date(iso).getTime() / 1000);
+  const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
   if (seconds < 60) return "just now";
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes}m ago`;
