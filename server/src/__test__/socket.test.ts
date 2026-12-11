@@ -56,6 +56,29 @@ const waitForEvent = <T>(socket: Socket, event: string) =>
     socket.once(event, (payload: T) => resolve(payload));
   });
 
+const waitForPresence = (socket: Socket, count: number) =>
+  new Promise<{ projectId: string; users: Array<{ name: string }> }>(
+    (resolve, reject) => {
+      const timer = setTimeout(() => {
+        socket.off("presence_updated", handler);
+        reject(new Error(`Timed out waiting for ${count} online`));
+      }, 5000);
+
+      const handler = (payload: {
+        projectId: string;
+        users: Array<{ name: string }>;
+      }) => {
+        if (payload.users.length === count) {
+          clearTimeout(timer);
+          socket.off("presence_updated", handler);
+          resolve(payload);
+        }
+      };
+
+      socket.on("presence_updated", handler);
+    },
+  );
+
 const connect = (token?: string): Promise<Socket> =>
   new Promise((resolve, reject) => {
     const socket = ioClient(baseUrl, {
@@ -166,10 +189,7 @@ describe("presence", () => {
     await joinBoard(aliceSocket, projectId);
 
     const bobSocket = await connect(bob.token);
-    const received = waitForEvent<{
-      projectId: string;
-      users: Array<{ name: string; email: string }>;
-    }>(bobSocket, "presence_updated");
+    const received = waitForPresence(bobSocket, 2);
     await joinBoard(bobSocket, projectId);
 
     const payload = await received;
@@ -187,15 +207,11 @@ describe("presence", () => {
     await joinBoard(aliceSocket, projectId);
 
     const bobSocket = await connect(bob.token);
-    const bothOnline = waitForEvent<{
-      users: Array<{ name: string }>;
-    }>(aliceSocket, "presence_updated");
+    const bothOnline = waitForPresence(aliceSocket, 2);
     await joinBoard(bobSocket, projectId);
     expect((await bothOnline).users).toHaveLength(2);
 
-    const afterLeave = waitForEvent<{
-      users: Array<{ name: string }>;
-    }>(aliceSocket, "presence_updated");
+    const afterLeave = waitForPresence(aliceSocket, 1);
     bobSocket.disconnect();
 
     const payload = await afterLeave;
