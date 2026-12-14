@@ -28,6 +28,7 @@ import FilterBar from "../components/dashboard/FilterBar";
 import AmbagScorePanel from "../components/dashboard/AmbagScorePanel";
 import { projectService } from "../services/projectService";
 import { usePresenceStore } from "../store/presenceStore";
+import { downloadCsv, tasksToCsv } from "../utils/exportCsv";
 
 export default function DashboardPage() {
   const {
@@ -125,6 +126,14 @@ export default function DashboardPage() {
   const handleCreateTask = async (data: CreateTaskInput) => {
     if (!activeProject) return;
     await createTask(activeProject._id, data);
+  };
+
+  const handleExportCsv = () => {
+    if (!activeProject) return;
+    downloadCsv(
+      `${activeProject.key.toLowerCase()}-tasks.csv`,
+      tasksToCsv(tasks),
+    );
   };
 
   const isOwner = !!activeProject && activeProject.owner.email === user?.email;
@@ -229,6 +238,14 @@ export default function DashboardPage() {
                     </span>
                   </div>
                 )}
+
+                <button
+                  onClick={handleExportCsv}
+                  disabled={tasks.length === 0}
+                  className="rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-300 transition-colors hover:bg-gray-800 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Export CSV
+                </button>
 
                 <button
                   onClick={() => setMembersProjectId(activeProject._id)}
