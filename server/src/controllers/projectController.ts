@@ -6,6 +6,7 @@ import { Task } from "../models/Task";
 import { closeBoard, kickFromBoard, emitToUsers } from "../socket";
 import { broadcastTasks } from "./taskController";
 import { Comment } from "../models/Comment";
+import { Activity } from "../models/Activity";
 
 export const createProject = async (
   req: Request,
@@ -251,6 +252,7 @@ export const deleteProject = async (
     const memberIds = project.members.map((m) => String(m));
     await Task.deleteMany({ project: project._id });
     await Comment.deleteMany({ project: project._id });
+    await Activity.deleteMany({ project: project._id });
     await project.deleteOne();
 
     emitToUsers(memberIds, "project_removed", {

@@ -507,6 +507,7 @@ export const deleteTask = async (req: Request, res: Response): Promise<any> => {
 
     await task.deleteOne();
     await Comment.deleteMany({ task: task._id });
+    await Activity.deleteMany({ task: task._id });
 
     const remaining = await Task.find({
       project: task.project,
