@@ -121,6 +121,55 @@ export default function DashboardPage() {
       });
   }, [activeProjectId, tasks]);
 
+  useEffect(() => {
+    const anyModalOpen =
+      isModalOpen ||
+      addTaskStatus !== null ||
+      selectedTaskId !== null ||
+      membersProjectId !== null ||
+      settingsProjectId !== null;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsModalOpen(false);
+        setAddTaskStatus(null);
+        setSelectedTaskId(null);
+        setMembersProjectId(null);
+        setSettingsProjectId(null);
+        return;
+      }
+
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+      if (anyModalOpen) return;
+
+      if (e.key === "n" && activeProject) {
+        setAddTaskStatus(TaskStatus.Todo);
+      } else if (e.key === "/") {
+        e.preventDefault();
+        document.getElementById("task-search")?.focus();
+      }
+
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [
+    activeProject,
+    isModalOpen,
+    addTaskStatus,
+    selectedTaskId,
+    membersProjectId,
+    settingsProjectId,
+  ]);
+
   const openModal = () => setIsModalOpen(true);
 
   const handleCreateTask = async (data: CreateTaskInput) => {

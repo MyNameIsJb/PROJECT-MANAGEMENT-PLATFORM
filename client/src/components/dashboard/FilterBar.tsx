@@ -28,6 +28,7 @@ export default function FilterBar({
   return (
     <div className="mb-6 flex flex-wrap items-center gap-3">
       <input
+        id="task-search"
         type="text"
         value={filters.search}
         onChange={(e) => onChange({ ...filters, search: e.target.value })}
