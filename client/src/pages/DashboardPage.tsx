@@ -152,6 +152,7 @@ export default function DashboardPage() {
       if (anyModalOpen) return;
 
       if (e.key === "n" && activeProject) {
+        e.preventDefault();
         setAddTaskStatus(TaskStatus.Todo);
       } else if (e.key === "/") {
         e.preventDefault();

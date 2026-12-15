@@ -5,6 +5,7 @@ import type {
   TaskPriority,
   TaskStatus,
 } from "../../types";
+import { parseLabels } from "../../utils/labels";
 
 interface CreateTaskModalProps {
   status: TaskStatus | null;
@@ -32,6 +33,7 @@ export default function CreateTaskModal({
   const [loading, setLoading] = useState(false);
   const [assignee, setAssignee] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [labelsText, setLabelsText] = useState("");
 
   if (!status) return null;
 
@@ -42,6 +44,7 @@ export default function CreateTaskModal({
     setError("");
     setAssignee("");
     setDueDate("");
+    setLabelsText("");
   };
 
   const handleClose = () => {
@@ -63,6 +66,7 @@ export default function CreateTaskModal({
         status,
         assignee: assignee || undefined,
         dueDate: dueDate || undefined,
+        labels: parseLabels(labelsText),
       });
       resetForm();
       onClose();
@@ -171,6 +175,19 @@ export default function CreateTaskModal({
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
               className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none [color-scheme:dark]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-wider text-gray-400 mb-1">
+              Labels (Optional, comma-separated)
+            </label>
+            <input
+              type="text"
+              value={labelsText}
+              onChange={(e) => setLabelsText(e.target.value)}
+              placeholder="e.g. bug, backend, urgent"
+              className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
             />
           </div>
 

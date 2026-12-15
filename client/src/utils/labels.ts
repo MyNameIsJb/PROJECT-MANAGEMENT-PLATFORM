@@ -16,3 +16,12 @@ export const labelColor = (label: string): string => {
   }
   return LABEL_COLORS[hash % LABEL_COLORS.length];
 };
+
+export const parseLabels = (text: string): string[] => [
+  ...new Set(
+    text
+      .split(",")
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean),
+  ),
+];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { labelColor } from "./labels";
+import { labelColor, parseLabels } from "./labels";
 
 describe("labelColor", () => {
   it("is deterministic for the same label", () => {
@@ -17,5 +17,20 @@ describe("labelColor", () => {
       ),
     );
     expect(colors.size).toBeGreaterThan(1);
+  });
+});
+
+describe("parseLabels", () => {
+  it("splits, trims, lowercases, and dedupes", () => {
+    expect(parseLabels(" Bug, backend ,BUG,, urgent ")).toEqual([
+      "bug",
+      "backend",
+      "urgent",
+    ]);
+  });
+
+  it("returns an empty array for empty input", () => {
+    expect(parseLabels("")).toEqual([]);
+    expect(parseLabels(" , , ")).toEqual([]);
   });
 });

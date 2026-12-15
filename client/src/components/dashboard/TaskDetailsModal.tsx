@@ -9,6 +9,7 @@ import type {
 import { toDateInput } from "../../utils/dates";
 import TaskComments from "./TaskComments";
 import TaskActivityLog from "./TaskActivityLog";
+import { labelColor, parseLabels } from "../../utils/labels";
 
 interface TaskDetailsModalProps {
   task: Task | null;
@@ -45,6 +46,7 @@ function TaskDetailsForm({
   const [priority, setPriority] = useState<TaskPriority>(task.priority);
   const [assignee, setAssignee] = useState(task.assignee?._id ?? "");
   const [dueDate, setDueDate] = useState(toDateInput(task.dueDate));
+  const [labelsText, setLabelsText] = useState((task.labels ?? []).join(", "));
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -57,6 +59,9 @@ function TaskDetailsForm({
   if (assignee !== (task.assignee?._id ?? ""))
     changes.assignee = assignee || null;
   if (dueDate !== toDateInput(task.dueDate)) changes.dueDate = dueDate || null;
+  const parsedLabels = parseLabels(labelsText);
+  if (parsedLabels.join(",") !== (task.labels ?? [].join(",")))
+    changes.labels = parsedLabels;
 
   const canSave = Object.keys(changes).length > 0 && title.trim() !== "";
 
@@ -237,6 +242,31 @@ function TaskDetailsForm({
                 onChange={(e) => setDueDate(e.target.value)}
                 className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none [color-scheme:dark]"
               />
+            </div>
+
+            <div className="col-span-2">
+              <label className="block text-xs font-medium uppercase tracking-wider text-gray-400 mb-1">
+                Labels (comma-separated, max 5)
+              </label>
+              <input
+                type="text"
+                value={labelsText}
+                onChange={(e) => setLabelsText(e.target.value)}
+                placeholder="e.g. bug, backend, urgent"
+                className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+              />
+              {parsedLabels.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {parsedLabels.map((label) => (
+                    <span
+                      key={label}
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${labelColor(label)}`}
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
