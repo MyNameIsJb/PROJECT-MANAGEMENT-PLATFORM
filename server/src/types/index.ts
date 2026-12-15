@@ -45,6 +45,7 @@ export interface ITask extends Document {
   completedBy?: Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
+  labels: string[];
 }
 
 export interface IComment extends Document {

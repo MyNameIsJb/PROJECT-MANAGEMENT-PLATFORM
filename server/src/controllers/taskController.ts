@@ -65,10 +65,25 @@ const parseDueDate = (value: unknown): Date | null | undefined => {
   return isNaN(date.getTime()) ? undefined : date;
 };
 
+const normalizeLabels = (value: unknown): string[] | null => {
+  if (!Array.isArray(value)) return null;
+  const labels = [
+    ...new Set(
+      value
+        .filter((v): v is string => typeof v === "string")
+        .map((v) => v.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  if (labels.length > 5) return null;
+  if (labels.some((l) => l.length > 24)) return null;
+  return labels;
+};
+
 export const createTask = async (req: Request, res: Response): Promise<any> => {
   try {
     const { id } = req.params;
-    const { title, description, status, priority, assignee, dueDate } =
+    const { title, description, status, priority, assignee, dueDate, labels } =
       req.body;
 
     if (!mongoose.isValidObjectId(id)) {
@@ -90,6 +105,14 @@ export const createTask = async (req: Request, res: Response): Promise<any> => {
       return res
         .status(400)
         .json({ success: false, message: "Invalid priority" });
+    }
+
+    const cleanLabels = labels === undefined ? [] : normalizeLabels(labels);
+    if (cleanLabels === null) {
+      return res.status(400).json({
+        success: false,
+        message: "Labels must be up to 5 strings of 24 characters or less",
+      });
     }
 
     const due = dueDate === undefined ? null : parseDueDate(dueDate);
@@ -139,6 +162,7 @@ export const createTask = async (req: Request, res: Response): Promise<any> => {
       description,
       status: column,
       priority,
+      labels: cleanLabels,
       assignee: assignee || null,
       dueDate: due,
       reporter: req.user!.id,
@@ -314,6 +338,17 @@ export const updateTask = async (req: Request, res: Response): Promise<any> => {
           .json({ success: false, message: "Invalid due date" });
       }
       task.dueDate = due;
+    }
+
+    if ("labels" in req.body) {
+      const cleanLabels = normalizeLabels(req.body.labels);
+      if (cleanLabels === null) {
+        return res.status(400).json({
+          success: false,
+          message: "Labels must be up to 5 strings of 24 characters or less",
+        });
+      }
+      task.labels = cleanLabels;
     }
 
     await task.save();
