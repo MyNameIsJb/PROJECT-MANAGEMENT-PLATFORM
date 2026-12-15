@@ -43,6 +43,7 @@ export interface Task {
   completedAt?: string | null;
   completedBy?: ProjectMember | null;
   commentCount?: number;
+  labels?: string[];
 }
 
 export interface Project {
@@ -69,6 +70,7 @@ export interface CreateTaskInput {
   status?: TaskStatus;
   assignee?: string;
   dueDate?: string;
+  labels?: string[];
 }
 
 export interface ProjectMember {
@@ -83,6 +85,7 @@ export interface UpdateTaskInput {
   priority?: TaskPriority;
   assignee?: string | null;
   dueDate?: string | null;
+  labels?: string[];
 }
 
 export interface UpdateProjectInput {

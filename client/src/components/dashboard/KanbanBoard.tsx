@@ -7,6 +7,7 @@ import {
 import { TaskStatus, type ProjectMember, type Task } from "../../types";
 import { formatDueDate, getDueState } from "../../utils/dates";
 import { useState } from "react";
+import { labelColor } from "../../utils/labels";
 
 interface KanbanBoardProps {
   tasks: Task[];
@@ -188,6 +189,19 @@ export default function KanbanBoard({
                                 <p className="text-xs text-gray-400 line-clamp-2 mb-3">
                                   {task.description}
                                 </p>
+                              )}
+
+                              {(task.labels ?? []).length > 0 && (
+                                <div className="mb-3 flex flex-wrap gap-1">
+                                  {task.labels!.map((label) => (
+                                    <span
+                                      key={label}
+                                      className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${labelColor(label)}`}
+                                    >
+                                      {label}
+                                    </span>
+                                  ))}
+                                </div>
                               )}
 
                               <DueBadge task={task} />
