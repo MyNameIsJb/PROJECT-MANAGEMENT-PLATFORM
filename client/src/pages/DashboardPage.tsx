@@ -157,10 +157,10 @@ export default function DashboardPage() {
         e.preventDefault();
         document.getElementById("task-search")?.focus();
       }
-
-      window.addEventListener("keydown", onKeyDown);
-      return () => window.removeEventListener("keydown", onKeyDown);
     };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     activeProject,
     isModalOpen,
