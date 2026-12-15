@@ -32,7 +32,7 @@ export default function FilterBar({
         type="text"
         value={filters.search}
         onChange={(e) => onChange({ ...filters, search: e.target.value })}
-        placeholder="Search tasks..."
+        placeholder="Search tasks... (press /)"
         className="w-full md:w-auto md:min-w-[200px] md:flex-1 rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
       />
 

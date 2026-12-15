@@ -117,9 +117,15 @@ export default function KanbanBoard({
                   </div>
                   <button
                     onClick={() => onAddTask(col.id)}
-                    className="rounded px-2 py-1 text-xs text-gray-400 transition-colors hover:text-white cursor-pointer"
+                    title={col.id === "todo" ? "New task (press n)" : undefined}
+                    className="flex items-center gap-1.5 rounded px-2 py-1 text-xs text-gray-400 transition-colors hover:text-white cursor-pointer"
                   >
                     + Add Task
+                    {col.id === "todo" && (
+                      <kbd className="hidden rounded border border-gray-700 bg-gray-800 px-1 font-mono text-[10px] text-gray-500 md:inline">
+                        n
+                      </kbd>
+                    )}
                   </button>
                 </div>
 
