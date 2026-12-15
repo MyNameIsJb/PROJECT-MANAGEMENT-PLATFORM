@@ -11,6 +11,7 @@ interface FilterBarProps {
   shownCount: number;
   totalCount: number;
   onChange: (filters: TaskFilters) => void;
+  labels: string[];
 }
 
 const selectClass =
@@ -22,6 +23,7 @@ export default function FilterBar({
   shownCount,
   totalCount,
   onChange,
+  labels,
 }: FilterBarProps) {
   const active = hasActiveFilters(filters);
 
@@ -77,6 +79,27 @@ export default function FilterBar({
           Low
         </option>
       </select>
+
+      {labels.length > 0 && (
+        <select
+          value={filters.label}
+          onChange={(e) => onChange({ ...filters, label: e.target.value })}
+          className={selectClass}
+        >
+          <option value="" className="bg-gray-800 text-white">
+            All labels
+          </option>
+          {labels.map((label) => (
+            <option
+              key={label}
+              value={label}
+              className="bg-gray-800 text-white"
+            >
+              {label}
+            </option>
+          ))}
+        </select>
+      )}
 
       <button
         type="button"

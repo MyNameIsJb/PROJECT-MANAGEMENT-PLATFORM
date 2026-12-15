@@ -109,6 +109,21 @@ describe("filterTasks", () => {
       ),
     ).toEqual(["CLD-3"]);
   });
+
+  it("filters by label", () => {
+    const labeled = [
+      makeTask({ key: "CLD-1", labels: ["aws", "backend"] }),
+      makeTask({ key: "CLD-2", labels: ["docs"] }),
+      makeTask({ key: "CLD-3" }),
+    ];
+    expect(
+      keys(filterTasks(labeled, { ...EMPTY_FILTERS, label: "aws" })),
+    ).toEqual(["CLD-1"]);
+  });
+
+  it("counts a label filter as active", () => {
+    expect(hasActiveFilters({ ...EMPTY_FILTERS, label: "aws" })).toBe(true);
+  });
 });
 
 describe("hasActiveFilters", () => {

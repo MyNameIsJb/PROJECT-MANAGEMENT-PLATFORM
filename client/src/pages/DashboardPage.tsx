@@ -92,6 +92,7 @@ export default function DashboardPage() {
     setFilterState({ projectId: activeProjectId ?? null, filters: next });
 
   const visibleTasks = filterTasks(tasks, filters);
+  const allLabels = [...new Set(tasks.flatMap((t) => t.labels ?? []))].sort();
 
   const membersProject =
     projects.find((p) => p._id === membersProjectId) ?? null;
@@ -356,6 +357,7 @@ export default function DashboardPage() {
                 shownCount={visibleTasks.length}
                 totalCount={tasks.length}
                 onChange={setFilters}
+                labels={allLabels}
               />
 
               <AmbagScorePanel score={score} />

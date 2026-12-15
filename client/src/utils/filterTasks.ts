@@ -6,6 +6,7 @@ export interface TaskFilters {
   assignee: string;
   priority: "" | TaskPriority;
   overdueOnly: boolean;
+  label: string;
 }
 
 export const EMPTY_FILTERS: TaskFilters = {
@@ -13,13 +14,15 @@ export const EMPTY_FILTERS: TaskFilters = {
   assignee: "",
   priority: "",
   overdueOnly: false,
+  label: "",
 };
 
 export const hasActiveFilters = (f: TaskFilters) =>
   f.search.trim() !== "" ||
   f.assignee !== "" ||
   f.priority !== "" ||
-  f.overdueOnly;
+  f.overdueOnly ||
+  f.label !== "";
 
 export const filterTasks = (tasks: Task[], f: TaskFilters): Task[] => {
   const q = f.search.trim().toLowerCase();
@@ -40,6 +43,8 @@ export const filterTasks = (tasks: Task[], f: TaskFilters): Task[] => {
     if (f.priority && t.priority !== f.priority) return false;
     if (f.overdueOnly && getDueState(t.dueDate, t.status) !== "overdue")
       return false;
+    if (f.label && !(t.labels ?? []).includes(f.label)) return false;
+
     return true;
   });
 };
