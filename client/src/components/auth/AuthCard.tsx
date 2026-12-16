@@ -22,7 +22,7 @@ export default function AuthCard({
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-700 bg-red-900/50 p-3 text-center text-sm text-red-200">
+          <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-center text-sm text-red-400">
             {error}
           </div>
         )}

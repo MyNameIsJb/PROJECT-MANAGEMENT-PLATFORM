@@ -38,9 +38,18 @@
   --color-orange-300: #c2410c;
 }
 
-/* Selects carry a [color-scheme:dark] utility; force light dropdowns. */
-:root[data-theme="light"] select {
+/* Selects and date inputs carry a [color-scheme:dark] utility;
+   force light chrome. */
+:root[data-theme="light"] select,
+:root[data-theme="light"] input[type="date"] {
   color-scheme: light;
+}
+
+/* Solid accent buttons keep white text in both themes —
+   --color-white inverts, bg-blue-600/bg-red-600 do not. */
+:root[data-theme="light"] .bg-blue-600,
+:root[data-theme="light"] .bg-red-600 {
+  color: #ffffff;
 }
 
 @media (max-width: 767px) {

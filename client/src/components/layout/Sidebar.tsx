@@ -3,6 +3,8 @@ import { useAuthStore } from "../../store/authStore";
 import { useActiveProject, useProjectStore } from "../../store/projectStore";
 import { useTaskStore } from "../../store/taskStore";
 import { APP_INITIALS, APP_NAME } from "../../config/brand";
+import { useState } from "react";
+import { Moon, Sun } from "lucide-react";
 
 interface SidebarProps {
   onNewProject: () => void;
@@ -15,6 +17,21 @@ export default function Sidebar({ onNewProject, open, onClose }: SidebarProps) {
   const { projects, loading, setActiveProject, reset } = useProjectStore();
   const activeProject = useActiveProject();
   const navigate = useNavigate();
+  const [theme, setTheme] = useState<"dark" | "light">(() =>
+    document.documentElement.dataset.theme === "light" ? "light" : "dark",
+  );
+
+  const toggleTheme = () => {
+    const next = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    if (next === "light") {
+      document.documentElement.dataset.theme = "light";
+      localStorage.setItem("ambag-theme", "light");
+    } else {
+      delete document.documentElement.dataset.theme;
+      localStorage.removeItem("ambag-theme");
+    }
+  };
 
   const handleLogout = () => {
     reset();
@@ -98,24 +115,40 @@ export default function Sidebar({ onNewProject, open, onClose }: SidebarProps) {
         </div>
       </div>
 
-      <div className="border-t border-gray-800 pt-4 flex items-center justify-between gap-2 px-2">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="h-9 w-9 shrink-0 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-xs font-semibold text-blue-400 uppercase">
-            {initials}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="font-medium text-xs text-white truncate">
-              {user?.name}
-            </p>
-            <p className="text-[11px] text-gray-400 truncate">{user?.email}</p>
-          </div>
-        </div>
+      <div className="space-y-3">
         <button
-          onClick={handleLogout}
-          className="shrink-0 text-xs text-red-400 hover:text-red-300 font-medium transition-colors px-1 cursor-pointer"
+          onClick={toggleTheme}
+          title={
+            theme === "light" ? "Switch to dark mode" : "Switch to light mode"
+          }
+          aria-label={
+            theme === "light" ? "Switch to dark mode" : "Switch to light mode"
+          }
+          className="flex w-full items-center justify-center rounded-lg border border-gray-700 px-3 py-2 text-gray-300 transition-colors hover:bg-gray-800 cursor-pointer"
         >
-          Logout
+          {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
         </button>
+        <div className="border-t border-gray-800 pt-4 flex items-center justify-between gap-2 px-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-9 w-9 shrink-0 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-xs font-semibold text-blue-400 uppercase">
+              {initials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-xs text-white truncate">
+                {user?.name}
+              </p>
+              <p className="text-[11px] text-gray-400 truncate">
+                {user?.email}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="shrink-0 text-xs text-red-400 hover:text-red-300 font-medium transition-colors px-1 cursor-pointer"
+          >
+            Logout
+          </button>
+        </div>
       </div>
     </aside>
   );
