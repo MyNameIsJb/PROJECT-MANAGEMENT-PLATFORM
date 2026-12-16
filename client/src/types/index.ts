@@ -55,6 +55,7 @@ export interface Project {
   members: ProjectMember[];
   createdAt: string;
   updatedAt: string;
+  archivedAt?: string | null;
 }
 
 export interface CreateProjectInput {
@@ -91,6 +92,7 @@ export interface UpdateTaskInput {
 export interface UpdateProjectInput {
   name?: string;
   description?: string;
+  archived?: boolean;
 }
 
 export interface TaskComment {

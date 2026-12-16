@@ -81,6 +81,19 @@ function ProjectSettingsForm({
     }
   };
 
+  const handleArchiveToggle = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      await onSave({ archived: !project.archivedAt });
+      onClose();
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
       <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-gray-800 bg-gray-900 p-6 shadow-2xl text-white">
@@ -162,6 +175,27 @@ function ProjectSettingsForm({
             </button>
           </div>
         </form>
+
+        <div className="mt-6 rounded-lg border border-gray-700 bg-gray-800/50 p-4">
+          <p className="text-sm font-medium text-white">
+            {project.archivedAt ? "Restore project" : "Archive project"}
+          </p>
+          <p className="mt-1 text-xs text-gray-400">
+            {project.archivedAt
+              ? "This project is archived. Restoring moves it back to your active projects."
+              : "Archived projects move out of your active list. Nothing is deleted, and you can restore them anytime."}
+          </p>
+          <button
+            type="button"
+            onClick={handleArchiveToggle}
+            disabled={loading}
+            className="mt-3 rounded-lg border border-gray-600 px-3 py-1.5 text-xs font-medium text-gray-200 hover:bg-gray-800 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {project.archivedAt
+              ? "Restore this project"
+              : "Archive this project"}
+          </button>
+        </div>
 
         <div className="mt-6 rounded-lg border border-red-500/20 bg-red-500/5 p-4">
           <p className="text-sm font-medium text-red-400">Delete project</p>
