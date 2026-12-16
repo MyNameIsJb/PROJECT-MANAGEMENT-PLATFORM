@@ -24,6 +24,7 @@ export interface IProject extends Document {
   issueCounter: number;
   createdAt: Date;
   updatedAt: Date;
+  archivedAt?: Date | null;
 }
 
 export type TaskStatus = "todo" | "in_progress" | "done";

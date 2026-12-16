@@ -15,6 +15,7 @@ const projectSchema = new Schema<IProject>(
     owner: { type: Schema.Types.ObjectId, ref: "User", required: true },
     members: [{ type: Schema.Types.ObjectId, ref: "User" }],
     issueCounter: { type: Number, default: 0 },
+    archivedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

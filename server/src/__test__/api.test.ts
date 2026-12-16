@@ -159,6 +159,31 @@ describe("projects", () => {
     expect(byOwner.body.project.name).toBe("Renamed");
   });
 
+  it("archives and restores a project", async () => {
+    const alice = await register("Alice");
+    const projectId = await createProject(alice.token);
+
+    const archived = await request(app)
+      .patch(`/api/projects/${projectId}`)
+      .set(auth(alice.token))
+      .send({ archived: true });
+    expect(archived.status).toBe(200);
+    expect(archived.body.project.archivedAt).toBeTruthy();
+
+    const restored = await request(app)
+      .patch(`/api/projects/${projectId}`)
+      .set(auth(alice.token))
+      .send({ archived: false });
+    expect(restored.status).toBe(200);
+    expect(restored.body.project.archivedAt).toBeNull();
+
+    const invalid = await request(app)
+      .patch(`/api/projects/${projectId}`)
+      .set(auth(alice.token))
+      .send({ archived: "yes" });
+    expect(invalid.status).toBe(400);
+  });
+
   it("does not allow the owner to be removed", async () => {
     const alice = await register("Alice");
     const projectId = await createProject(alice.token);

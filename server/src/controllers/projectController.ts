@@ -188,7 +188,7 @@ export const updateProject = async (
       });
     }
 
-    const { name, description } = req.body;
+    const { name, description, archived } = req.body;
 
     if (name !== undefined) {
       if (typeof name !== "string" || !name.trim()) {
@@ -200,6 +200,14 @@ export const updateProject = async (
     }
     if (description !== undefined) {
       project.description = String(description).trim() || undefined;
+    }
+    if (archived !== undefined) {
+      if (typeof archived !== "boolean") {
+        return res
+          .status(400)
+          .json({ success: false, message: "Archived must be true or false" });
+      }
+      project.archivedAt = archived ? new Date() : null;
     }
 
     await project.save();
