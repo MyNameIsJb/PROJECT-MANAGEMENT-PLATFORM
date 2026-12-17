@@ -9,6 +9,7 @@ import {
   getProjectScore,
   removeMember,
   updateProject,
+  transferOwnership,
 } from "../controllers/projectController";
 import { createTask, getTasks } from "../controllers/taskController";
 
@@ -27,5 +28,6 @@ router.get("/:id/score", getProjectScore);
 
 router.post("/:id/members", addMember);
 router.delete("/:id/members/:userId", removeMember);
+router.post("/:id/transfer", transferOwnership);
 
 export default router;

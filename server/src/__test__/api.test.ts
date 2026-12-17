@@ -198,6 +198,69 @@ describe("projects", () => {
       .set(auth(alice.token));
     expect(res.status).toBe(400);
   });
+
+  it("transfers ownership to a member, old owner stays a member", async () => {
+    const alice = await register("Alice");
+    const bob = await register("Bob");
+    const projectId = await createProject(alice.token);
+    await invite(alice.token, projectId, bob.email);
+
+    const bobId = (
+      await request(app)
+        .get(`/api/projects/${projectId}`)
+        .set(auth(alice.token))
+    ).body.project.members.find((m: any) => m.email === bob.email)._id;
+
+    const byMember = await request(app)
+      .post(`/api/projects/${projectId}/transfer`)
+      .set(auth(bob.token))
+      .send({ userId: bobId });
+    expect(byMember.status).toBe(403);
+
+    const res = await request(app)
+      .post(`/api/projects/${projectId}/transfer`)
+      .set(auth(alice.token))
+      .send({ userId: bobId });
+    expect(res.status).toBe(200);
+    expect(res.body.project.owner._id).toBe(bobId);
+    expect(res.body.project.members).toHaveLength(2);
+
+    const editByOldOwner = await request(app)
+      .patch(`/api/projects/${projectId}`)
+      .set(auth(alice.token))
+      .send({ name: "Nope" });
+    expect(editByOldOwner.status).toBe(403);
+  });
+
+  it("rejects transfer to a non-member or to yourself", async () => {
+    const alice = await register("Alice");
+    const carol = await register("Carol");
+    const projectId = await createProject(alice.token);
+
+    const carolProject = await createProject(carol.token, "CAR");
+    const carolId = (
+      await request(app)
+        .get(`/api/projects/${carolProject}`)
+        .set(auth(carol.token))
+    ).body.project.owner._id;
+
+    const toNonMember = await request(app)
+      .post(`/api/projects/${projectId}/transfer`)
+      .set(auth(alice.token))
+      .send({ userId: carolId });
+    expect(toNonMember.status).toBe(400);
+
+    const aliceId = (
+      await request(app)
+        .get(`/api/projects/${projectId}`)
+        .set(auth(alice.token))
+    ).body.project.owner._id;
+    const toSelf = await request(app)
+      .post(`/api/projects/${projectId}/transfer`)
+      .set(auth(alice.token))
+      .send({ userId: aliceId });
+    expect(toSelf.status).toBe(400);
+  });
 });
 
 // ---------- tasks ----------

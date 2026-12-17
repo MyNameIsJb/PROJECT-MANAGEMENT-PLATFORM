@@ -344,6 +344,63 @@ export const removeMember = async (
   }
 };
 
+export const transferOwnership = async (
+  req: Request,
+  res: Response,
+): Promise<any> => {
+  try {
+    const { id } = req.params;
+    const { userId } = req.body;
+
+    if (!mongoose.isValidObjectId(id) || !mongoose.isValidObjectId(userId)) {
+      return res.status(400).json({ success: false, message: "Invalid id" });
+    }
+
+    const project = await Project.findOne({ _id: id, members: req.user!.id });
+    if (!project) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Project not found" });
+    }
+    if (!project.owner.equals(req.user!.id)) {
+      return res.status(403).json({
+        success: false,
+        message: "Only the project owner can transfer ownership",
+      });
+    }
+    if (project.owner.equals(userId)) {
+      return res.status(400).json({
+        success: false,
+        message: "You already own this project",
+      });
+    }
+    if (!project.members.some((m) => m.equals(userId))) {
+      return res.status(400).json({
+        success: false,
+        message: "New owner must be a project member",
+      });
+    }
+
+    project.owner = userId;
+    await project.save();
+    await project.populate([
+      { path: "owner", select: "name email" },
+      { path: "members", select: "name email" },
+    ]);
+
+    emitToUsers(
+      project.members.map((m) => String(m)),
+      "project_updated",
+      { projectId: String(project._id) },
+    );
+
+    return res.json({ success: true, project });
+  } catch (error) {
+    console.error("transferOwnership error:", error);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
 export const getProjectScore = async (
   req: Request,
   res: Response,
