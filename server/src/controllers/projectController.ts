@@ -381,18 +381,17 @@ export const transferOwnership = async (
       });
     }
 
-    project.owner = userId;
+    project.owner = new mongoose.Types.ObjectId(userId);
     await project.save();
+    const membersIds = project.members.map((m) => String(m));
     await project.populate([
       { path: "owner", select: "name email" },
       { path: "members", select: "name email" },
     ]);
 
-    emitToUsers(
-      project.members.map((m) => String(m)),
-      "project_updated",
-      { projectId: String(project._id) },
-    );
+    emitToUsers(membersIds, "project_updated", {
+      projectId: String(project._id),
+    });
 
     return res.json({ success: true, project });
   } catch (error) {
