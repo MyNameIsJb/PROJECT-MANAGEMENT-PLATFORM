@@ -254,9 +254,16 @@ export default function DashboardPage() {
               ☰
             </button>
             <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold tracking-tight md:text-xl">
-                {activeProject ? activeProject.name : "Workspace Dashboard"}
-              </h1>
+              <div className="flex items-center gap-2">
+                <h1 className="truncate text-lg font-bold tracking-tight md:text-xl">
+                  {activeProject ? activeProject.name : "Workspace Dashboard"}
+                </h1>
+                {activeProject?.archivedAt && (
+                  <span className="shrink-0 rounded bg-gray-800 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-gray-400">
+                    Archived
+                  </span>
+                )}
+              </div>
               {activeProject?.description && (
                 <p className="mt-0.5 hidden line-clamp-1 text-xs text-gray-400 sm:block">
                   {activeProject.description}
@@ -375,11 +382,14 @@ export default function DashboardPage() {
           ) : (
             <div className="rounded-xl border border-dashed border-gray-800 p-12 text-center max-w-md mx-auto my-12">
               <h3 className="text-lg font-semibold text-gray-300">
-                No Projects Found
+                {projects.length > 0
+                  ? "All Projects Archived"
+                  : "No Projects Found"}
               </h3>
               <p className="text-sm text-gray-500 mt-1 mb-6">
-                Create your first project board to start tracking tasks with
-                drag-and-drop.
+                {projects.length > 0
+                  ? "Everything is archived. Open a project from the Archived section to view it, or restore it from its Settings"
+                  : "Create your first project board to start tracking tasks with drag-and-drop"}
               </p>
               <button
                 onClick={openModal}

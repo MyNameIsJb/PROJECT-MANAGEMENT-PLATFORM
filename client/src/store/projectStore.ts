@@ -101,6 +101,5 @@ export const useActiveProject = () =>
     (s) =>
       s.projects.find((p) => p._id === s.activeProjectId) ??
       s.projects.find((p) => !p.archivedAt) ??
-      s.projects[0] ??
       null,
   );
