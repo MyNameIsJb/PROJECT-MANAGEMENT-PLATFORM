@@ -60,11 +60,17 @@ export const useProjectStore = create<ProjectState>((set) => ({
 
   updateProject: async (projectId, data) => {
     const updated = await projectService.update(projectId, data);
-    set((state) => ({
-      projects: state.projects.map((p) =>
+    set((state) => {
+      const projects = state.projects.map((p) =>
         p._id === updated._id ? updated : p,
-      ),
-    }));
+      );
+      // Archiving the open project moves to the next active one.
+      const activeProjectId =
+        updated.archivedAt && state.activeProjectId === updated._id
+          ? (projects.find((p) => !p.archivedAt)?._id ?? null)
+          : state.activeProjectId;
+      return { projects, activeProjectId };
+    });
   },
 
   deleteProject: async (projectId) => {
@@ -94,6 +100,7 @@ export const useActiveProject = () =>
   useProjectStore(
     (s) =>
       s.projects.find((p) => p._id === s.activeProjectId) ??
+      s.projects.find((p) => !p.archivedAt) ??
       s.projects[0] ??
       null,
   );

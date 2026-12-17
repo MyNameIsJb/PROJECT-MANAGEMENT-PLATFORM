@@ -16,6 +16,8 @@ export default function Sidebar({ onNewProject, open, onClose }: SidebarProps) {
   const { user, logout } = useAuthStore();
   const { projects, loading, setActiveProject, reset } = useProjectStore();
   const activeProject = useActiveProject();
+  const activeProjects = projects.filter((p) => !p.archivedAt);
+  const archivedProjects = projects.filter((p) => p.archivedAt);
   const navigate = useNavigate();
   const [theme, setTheme] = useState<"dark" | "light">(() =>
     document.documentElement.dataset.theme === "light" ? "light" : "dark",
@@ -86,12 +88,12 @@ export default function Sidebar({ onNewProject, open, onClose }: SidebarProps) {
           <nav className="space-y-1">
             {loading && projects.length === 0 ? (
               <p className="px-2 text-xs text-gray-500 italic">Loading...</p>
-            ) : projects.length === 0 ? (
+            ) : activeProjects.length === 0 ? (
               <p className="px-2 text-xs text-gray-500 italic">
-                No projects yet
+                No active projects
               </p>
             ) : (
-              projects.map((p) => (
+              activeProjects.map((p) => (
                 <button
                   key={p._id}
                   onClick={() => {
@@ -112,6 +114,36 @@ export default function Sidebar({ onNewProject, open, onClose }: SidebarProps) {
               ))
             )}
           </nav>
+
+          {archivedProjects.length > 0 && (
+            <div className="mt-6">
+              <span className="px-2 text-xs font-medium uppercase tracking-wider text-gray-500">
+                Archived
+              </span>
+              <nav className="mt-2 space-y-1">
+                {archivedProjects.map((p) => (
+                  <button
+                    key={p._id}
+                    onClick={() => {
+                      setActiveProject(p._id);
+                      onClose();
+                    }}
+                    title="Archived — open to view or restore from Setting"
+                    className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                      activeProject?._id === p._id
+                        ? "bg-blue-600/10 text-blue-400 border border-blue-500/20"
+                        : "text-gray-500 hover:bg-gray-800 hover:text-gray-300"
+                    }`}
+                  >
+                    <span className="truncate">{p.name}</span>
+                    <span className="text-[10px] font-mono bg-gray-800 px-1.5 py-0.5 rounded text-gray-500">
+                      {p.key}
+                    </span>
+                  </button>
+                ))}
+              </nav>
+            </div>
+          )}
         </div>
       </div>
 
