@@ -39,6 +39,14 @@ export const projectService = {
     return res.data.project;
   },
 
+  transferOwnership: async (
+    projectId: string,
+    userId: string,
+  ): Promise<Project> => {
+    const res = await api.post(`/projects/${projectId}/transfer`, { userId });
+    return res.data.project;
+  },
+
   getScore: async (projectId: string): Promise<ProjectScore> => {
     const res = await api.get(`/projects/${projectId}/score`);
     return res.data;

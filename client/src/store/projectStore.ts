@@ -19,6 +19,7 @@ interface ProjectState {
   ) => Promise<void>;
   setActiveProject: (id: string) => void;
   reset: () => void;
+  transferOwnership: (projectId: string, userId: string) => Promise<void>;
 }
 
 export const useProjectStore = create<ProjectState>((set) => ({
@@ -86,6 +87,15 @@ export const useProjectStore = create<ProjectState>((set) => ({
       projects: leaving
         ? state.projects.filter((p) => p._id !== projectId)
         : state.projects.map((p) => (p._id === updated._id ? updated : p)),
+    }));
+  },
+
+  transferOwnership: async (projectId, userId) => {
+    const updated = await projectService.transferOwnership(projectId, userId);
+    set((state) => ({
+      projects: state.projects.map((p) =>
+        p._id === updated._id ? updated : p,
+      ),
     }));
   },
 

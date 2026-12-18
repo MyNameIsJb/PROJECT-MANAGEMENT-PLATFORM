@@ -41,6 +41,7 @@ export default function DashboardPage() {
     updateProject,
     deleteProject,
     removeMember,
+    transferOwnership,
   } = useProjectStore();
   const activeProject = useActiveProject();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -200,6 +201,11 @@ export default function DashboardPage() {
   ) => {
     if (!membersProject) return;
     await removeMember(membersProject._id, member._id, leaving);
+  };
+
+  const handleTransferOwnership = async (member: ProjectMember) => {
+    if (!membersProject) return;
+    await transferOwnership(membersProject._id, member._id);
   };
 
   const handleSaveProject = async (data: UpdateProjectInput) => {
@@ -423,6 +429,7 @@ export default function DashboardPage() {
         currentUserEmail={user?.email}
         onInvite={handleInvite}
         onRemove={handleRemoveMember}
+        onTransfer={handleTransferOwnership}
       />
 
       <ProjectSettingsModal

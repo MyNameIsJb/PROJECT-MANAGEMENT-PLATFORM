@@ -9,6 +9,7 @@ interface MembersModalProps {
   onInvite: (email: string) => Promise<void>;
   currentUserEmail?: string;
   onRemove: (member: ProjectMember, leaving: boolean) => Promise<void>;
+  onTransfer: (member: ProjectMember) => Promise<void>;
 }
 
 export default function MembersModal({
@@ -19,12 +20,16 @@ export default function MembersModal({
   onInvite,
   currentUserEmail,
   onRemove,
+  onTransfer,
 }: MembersModalProps) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [confirmTransferId, setConfirmTransferId] = useState<string | null>(
+    null,
+  );
 
   if (!isOpen || !project) return null;
 
@@ -34,6 +39,7 @@ export default function MembersModal({
     setSuccess("");
     onClose();
     setConfirmId(null);
+    setConfirmTransferId(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,6 +67,20 @@ export default function MembersModal({
       setError("");
       await onRemove(member, leaving);
       setConfirmId(null);
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTransfer = async (member: ProjectMember) => {
+    try {
+      setLoading(true);
+      setError("");
+      await onTransfer(member);
+      setConfirmTransferId(null);
+      setSuccess(`${member.name} is now the project owner`);
     } catch (err: any) {
       setError(err.response?.data?.message || "Something went wrong");
     } finally {
@@ -107,35 +127,65 @@ export default function MembersModal({
                   <span className="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-400">
                     Owner
                   </span>
-                ) : canRemove ? (
-                  confirmId === m._id ? (
-                    <div className="flex items-center gap-2 text-xs">
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(m, isMe)}
-                        disabled={loading}
-                        className="font-medium text-red-400 hover:text-red-300 disabled:opacity-50"
-                      >
-                        {isMe ? "Yes, leave" : "Yes, remove"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmId(null)}
-                        className="text-gray-400 hover:text-white"
-                      >
-                        No
-                      </button>
-                    </div>
-                  ) : (
+                ) : confirmTransferId === m._id ? (
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-gray-400">Make owner?</span>
                     <button
                       type="button"
-                      onClick={() => setConfirmId(m._id)}
-                      className="text-xs text-gray-500 hover:text-red-400 transition-colors cursor-pointer"
+                      onClick={() => handleTransfer(m)}
+                      disabled={loading}
+                      className="font-medium text-amber-400 hover:text-amber-300 disabled:opacity-50"
                     >
-                      {isMe ? "Leave" : "Remove"}
+                      Yes, transfer
                     </button>
-                  )
-                ) : null}
+                    <button
+                      type="button"
+                      onClick={() => setConfirmTransferId(null)}
+                      className="text-gray-400 hover:text-white"
+                    >
+                      No
+                    </button>
+                  </div>
+                ) : confirmId === m._id ? (
+                  <div className="flex items-center gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(m, isMe)}
+                      disabled={loading}
+                      className="font-medium text-red-400 hover:text-red-300 disabled:opacity-50"
+                    >
+                      {isMe ? "Yes, leave" : "Yes, remove"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmId(null)}
+                      className="text-gray-400 hover:text-white"
+                    >
+                      No
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    {canInvite && !isMe && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmTransferId(m._id)}
+                        className="text-xs text-gray-500 hover:text-amber-400 transition-colors cursor-pointer"
+                      >
+                        Make owner
+                      </button>
+                    )}
+                  </div>
+                )}
+                {canRemove && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmId(m._id)}
+                    className="text-xs text-gray-500 hover:text-red-400 transition-colors cursor-pointer"
+                  >
+                    {isMe ? "Leave" : "Remove"}
+                  </button>
+                )}
               </li>
             );
           })}
