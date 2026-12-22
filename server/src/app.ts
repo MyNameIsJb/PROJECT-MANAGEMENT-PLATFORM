@@ -5,6 +5,7 @@ import cors from "cors";
 import authRoutes from "./routes/authRoutes";
 import projectRoutes from "./routes/projectRoutes";
 import taskRoutes from "./routes/taskRoutes";
+import notificationRoutes from "./routes/notificationRoutes";
 import { apiLimiter, authLimiter } from "./middleware/rateLimit";
 import { parseOrigins } from "./config/origins";
 
@@ -21,6 +22,7 @@ export const createApp = (clientUrl: string): Application => {
   app.use("/api/auth", authLimiter, authRoutes);
   app.use("/api/projects", projectRoutes);
   app.use("/api/tasks", taskRoutes);
+  app.use("/api/notifications", notificationRoutes);
 
   app.get("/", (req, res) => {
     res.send("API is running");

@@ -5,12 +5,14 @@ import type { Task, TaskComment, ProjectMember } from "../types";
 import { useProjectStore } from "../store/projectStore";
 import { useCommentStore } from "../store/commentStore";
 import { usePresenceStore } from "../store/presenceStore";
+import { useNotificationStore } from "../store/notificationStore";
 
 export function useBoardSocket(projectId: string | undefined) {
   const applyRemoteTasks = useTaskStore((s) => s.applyRemoteTasks);
   const fetchProjects = useProjectStore((s) => s.fetchProjects);
   const applyRemoteComments = useCommentStore((s) => s.applyRemoteComments);
   const applyRemotePresence = usePresenceStore((s) => s.applyRemotePresence);
+  const fetchNotifications = useNotificationStore((s) => s.fetchNotifications);
 
   useEffect(() => {
     const onError = (err: Error) => console.error("socket error:", err.message);
@@ -90,4 +92,15 @@ export function useBoardSocket(projectId: string | undefined) {
       socket.off("comments_updated", onComments);
     };
   }, [applyRemoteComments]);
+
+  useEffect(() => {
+    const onNotification = () => {
+      fetchNotifications();
+    };
+    socket.on("notification_created", onNotification);
+
+    return () => {
+      socket.off("notification_created", onNotification);
+    };
+  }, [fetchNotifications]);
 }

@@ -138,3 +138,13 @@ export interface ProjectScore {
   doneTasks: ScoreTask[];
   doneCount: number;
 }
+
+export interface AppNotification {
+  _id: string;
+  type: "mention";
+  actor: ProjectMember;
+  project: { _id: string; name: string; key: string };
+  task: { _id: string; key: string; title: string };
+  readAt?: string | null;
+  createdAt: string;
+}

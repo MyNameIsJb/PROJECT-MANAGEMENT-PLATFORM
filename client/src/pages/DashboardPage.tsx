@@ -11,6 +11,7 @@ import {
   type UpdateProjectInput,
   type UpdateTaskInput,
   type ProjectScore,
+  type AppNotification,
 } from "../types";
 import CreateTaskModal from "../components/dashboard/CreateTaskModal";
 import { useAuthStore } from "../store/authStore";
@@ -18,6 +19,7 @@ import MembersModal from "../components/dashboard/MembersModal";
 import { useBoardSocket } from "../hooks/useBoardSocket";
 import TaskDetailsModal from "../components/dashboard/TaskDetailsModal";
 import ProjectSettingsModal from "../components/dashboard/ProjectSettingsModal";
+import NotificationBell from "../components/dashboard/NotificationBell";
 import {
   EMPTY_FILTERS,
   filterTasks,
@@ -42,6 +44,7 @@ export default function DashboardPage() {
     deleteProject,
     removeMember,
     transferOwnership,
+    setActiveProject,
   } = useProjectStore();
   const activeProject = useActiveProject();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -203,6 +206,11 @@ export default function DashboardPage() {
     await removeMember(membersProject._id, member._id, leaving);
   };
 
+  const handleSelectNotification = (n: AppNotification) => {
+    setActiveProject(n.project._id);
+    setSelectedTaskId(n.task._id);
+  };
+
   const handleTransferOwnership = async (member: ProjectMember) => {
     if (!membersProject) return;
     await transferOwnership(membersProject._id, member._id);
@@ -302,6 +310,8 @@ export default function DashboardPage() {
                     </span>
                   </div>
                 )}
+
+                <NotificationBell onSelect={handleSelectNotification} />
 
                 <button
                   onClick={handleExportCsv}
