@@ -402,3 +402,63 @@ describe("comments", () => {
     expect(empty.status).toBe(400);
   });
 });
+
+// ---------- notifications ----------
+
+describe("notifications", () => {
+  it("notifies a mentioned member, not the author or bystanders", async () => {
+    const alice = await register("Alice");
+    const bob = await register("Bob");
+    const carol = await register("Carol");
+    const projectId = await createProject(alice.token);
+    await invite(alice.token, projectId, bob.email);
+    await invite(alice.token, projectId, carol.email);
+    const task = await createTask(alice.token, projectId, "Mention test");
+
+    await request(app)
+      .post(`/api/tasks/${task._id}/comments`)
+      .set(auth(alice.token))
+      .send({ text: "hey @Bob can you check this? also @alice note to self" });
+
+    const bobInbox = await request(app)
+      .get("/api/notifications")
+      .set(auth(bob.token));
+    expect(bobInbox.body.notifications).toHaveLength(1);
+    expect(bobInbox.body.unreadCount).toBe(1);
+    expect(bobInbox.body.notifications[0].actor.name).toBe("Alice");
+    expect(bobInbox.body.notifications[0].task.key).toBe(task.key);
+
+    const aliceInbox = await request(app)
+      .get("/api/notifications")
+      .set(auth(alice.token));
+    expect(aliceInbox.body.notifications).toHaveLength(0);
+
+    const carolInbox = await request(app)
+      .get("/api/notifications")
+      .set(auth(carol.token));
+    expect(carolInbox.body.notifications).toHaveLength(0);
+  });
+
+  it("marks all notifications read", async () => {
+    const alice = await register("Alice");
+    const bob = await register("Bob");
+    const projectId = await createProject(alice.token);
+    await invite(alice.token, projectId, bob.email);
+    const task = await createTask(alice.token, projectId, "Read test");
+
+    await request(app)
+      .post(`/api/tasks/${task._id}/comments`)
+      .set(auth(alice.token))
+      .send({ text: "@Bob ping" });
+
+    await request(app)
+      .patch("/api/notifications/read-all")
+      .set(auth(bob.token));
+
+    const inbox = await request(app)
+      .get("/api/notifications")
+      .set(auth(bob.token));
+    expect(inbox.body.unreadCount).toBe(0);
+    expect(inbox.body.notifications[0].readAt).toBeTruthy();
+  });
+});

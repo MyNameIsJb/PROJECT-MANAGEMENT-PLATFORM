@@ -3,8 +3,11 @@ import { Task } from "../models/Task";
 import { Project } from "../models/Project";
 import { Comment } from "../models/Comment";
 import { Request, Response } from "express";
-import { emitToBoard } from "../socket";
+import { emitToBoard, emitToUsers } from "../socket";
 import { broadcastTasks } from "./taskController";
+import { User } from "../models/User";
+import { Notification } from "../models/Notification";
+import { parseMentionedMembers } from "../utils/mentions";
 
 const findTaskForMember = async (taskId: string, userId: string) => {
   if (!mongoose.isValidObjectId(taskId)) return null;
@@ -72,12 +75,38 @@ export const createComment = async (
         .json({ success: false, message: "Task not found" });
     }
 
-    await Comment.create({
+    const comment = await Comment.create({
       task: found.task._id,
       project: found.project._id,
       author: req.user!.id,
       text,
     });
+
+    try {
+      const members = await User.find({
+        _id: { $in: found.project.members },
+      }).select("name");
+      const mentionedIds = parseMentionedMembers(
+        text,
+        members.map((m) => ({ id: String(m._id), name: m.name })),
+      ).filter((id) => id !== req.user!.id);
+
+      if (mentionedIds.length > 0) {
+        await Notification.insertMany(
+          mentionedIds.map((recipient) => ({
+            recipient,
+            actor: req.user!.id,
+            type: "mention",
+            project: found.project._id,
+            task: found.task._id,
+            comment: comment._id,
+          })),
+        );
+        emitToUsers(mentionedIds, "notification_created", {});
+      }
+    } catch (err) {
+      console.error("mention notify error:", err);
+    }
 
     const comments = await listComments(id);
 

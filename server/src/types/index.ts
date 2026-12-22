@@ -75,3 +75,15 @@ export interface IActivity extends Document {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface INotification extends Document {
+  recipient: Types.ObjectId;
+  actor: Types.ObjectId;
+  type: "mention";
+  project: Types.ObjectId;
+  task: Types.ObjectId;
+  comment: Types.ObjectId;
+  readAt?: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
