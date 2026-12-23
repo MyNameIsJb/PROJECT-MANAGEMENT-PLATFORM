@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useCommentStore } from "../../store/commentStore";
 import { timeAgo } from "../../utils/dates";
+import type { ProjectMember } from "../../types";
+import { findMentionQuery, splitMentions } from "../../utils/mentions";
 
 interface TaskCommentsProps {
   taskId: string;
+  members: ProjectMember[];
   currentUserEmail?: string;
   isOwner: boolean;
 }
@@ -12,6 +15,7 @@ export default function TaskComments({
   taskId,
   currentUserEmail,
   isOwner,
+  members,
 }: TaskCommentsProps) {
   const {
     comments,
@@ -27,7 +31,37 @@ export default function TaskComments({
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [mention, setMention] = useState<{
+    query: string;
+    start: number;
+  } | null>(null);
+  const [highlighted, setHighlighted] = useState(0);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  const suggestions = mention
+    ? members.filter(
+        (m) =>
+          m.email !== currentUserEmail &&
+          m.name.toLowerCase().includes(mention.query.toLowerCase()),
+      )
+    : [];
+
+  const pickSuggestion = (member: ProjectMember) => {
+    if (!mention) return;
+    const caret = textareaRef.current?.selectionStart ?? text.length;
+    const inserted = `@${member.name}`;
+    const next = text.slice(0, mention.start) + inserted + text.slice(caret);
+    setText(next);
+    setMention(null);
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      el.focus();
+      const pos = mention.start + inserted.length;
+      el.setSelectionRange(pos, pos);
+    });
+  };
 
   useEffect(() => {
     fetchComments(taskId);
@@ -138,7 +172,21 @@ export default function TaskComments({
                       ))}
                   </div>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-gray-300">
-                    {c.text}
+                    {splitMentions(
+                      c.text,
+                      members.map((m) => m.name),
+                    ).map((part, i) =>
+                      part.mention ? (
+                        <span
+                          key={i}
+                          className="rounded bg-blue-600/20 px-1 font-medium text-blue-300"
+                        >
+                          {part.text}
+                        </span>
+                      ) : (
+                        <span key={i}>{part.text}</span>
+                      ),
+                    )}
                   </p>
                 </div>
               </div>
@@ -148,17 +196,83 @@ export default function TaskComments({
       </div>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-2">
-        <textarea
-          rows={2}
-          maxLength={1000}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSubmit();
-          }}
-          placeholder="Write a comment... (Ctrl+Enter to send)"
-          className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
-        />
+        <div className="relative">
+          {mention && suggestions.length > 0 && (
+            <ul className="absolute bottom-full left-0 z-50 mb-1 w-64 overflow-hidden rounded-lg border border-gray-700 bg-gray-900 shadow-2xl">
+              {suggestions.map((m, i) => (
+                <li key={m._id}>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      pickSuggestion(m);
+                    }}
+                    className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm cursor-pointer ${
+                      i === highlighted
+                        ? "bg-blue-600/20 text-white"
+                        : "text-gray-300 hover:bg-gray-800"
+                    }`}
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full border border-blue-500/30 bg-blue-600/20 text-[10px] font-semibold uppercase text-blue-400">
+                      {m.name.charAt(0)}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate">{m.name}</span>
+                      <span className="block truncate text-xs text-gray-500">
+                        {m.email}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <textarea
+            ref={textareaRef}
+            rows={2}
+            maxLength={1000}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setMention(
+                findMentionQuery(
+                  e.target.value,
+                  e.target.selectionStart ?? e.target.value.length,
+                ),
+              );
+              setHighlighted(0);
+            }}
+            onKeyDown={(e) => {
+              if (mention && suggestions.length > 0) {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setHighlighted((h) => (h + 1) % suggestions.length);
+                  return;
+                }
+                if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setHighlighted(
+                    (h) => (h - 1 + suggestions.length) % suggestions.length,
+                  );
+                  return;
+                }
+                if (e.key === "Enter" || e.key === "Tab") {
+                  e.preventDefault();
+                  pickSuggestion(suggestions[highlighted]);
+                  return;
+                }
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  setMention(null);
+                  return;
+                }
+              }
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSubmit();
+            }}
+            placeholder="Write a comment... @ to mention (Ctrl+Enter to send)"
+            className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+          />
+        </div>
 
         {error && (
           <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">

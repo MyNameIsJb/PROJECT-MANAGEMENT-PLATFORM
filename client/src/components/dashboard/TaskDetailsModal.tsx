@@ -332,6 +332,7 @@ function TaskDetailsForm({
           taskId={task._id}
           currentUserEmail={currentUserEmail}
           isOwner={isOwner}
+          members={members}
         />
 
         <TaskActivityLog taskId={task._id} members={members} />
